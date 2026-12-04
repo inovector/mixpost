@@ -60,6 +60,10 @@ Join our community:
 
 Read our [documentation](https://docs.mixpost.app/lite/) on how to get started.
 
+You can also deploy it on your own server with [Appdonia](https://appdonia.com):
+
+[![Deploy on Appdonia](https://appdonia.com/images/badges/deploy-on-appdonia.svg)](https://appdonia.com/self-host/mixpost)
+
 ## Changelog
 
 Please see [Releases](../../releases) for more information what has changed recently.
