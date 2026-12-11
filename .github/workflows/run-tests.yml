@@ -29,8 +29,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: [ 8.2, 8.3 ]
-        laravel: [ ^10.47, ^11.0, ^12.0 ]
+        php: [ 8.4 ]
+        laravel: [ ^13.0 ]
 
     name: P${{ matrix.php }} - L${{ matrix.laravel }}
 
@@ -47,7 +47,7 @@ jobs:
 
       - name: Set Laravel version
         run: |
-          sed -i 's/^10.47|^11.0|^12.0/${{ matrix.laravel }}/g' composer.json
+          sed -i 's/"illuminate\/contracts": "^12.0|^13.0"/"illuminate\/contracts": "${{ matrix.laravel }}"/g' composer.json
 
       - name: Install composer dependencies
         uses: ramsey/composer-install@v2

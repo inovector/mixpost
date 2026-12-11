@@ -16,7 +16,6 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\ServiceProvider;
 use Inovector\Mixpost\MixpostServiceProvider;
-use Intervention\Image\ImageServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
 
 class TestCase extends Orchestra
@@ -45,7 +44,6 @@ class TestCase extends Orchestra
         return [
             MixpostServiceProvider::class,
             ServiceProvider::class,
-            ImageServiceProvider::class,
         ];
     }
 
