@@ -58,10 +58,10 @@ jobs:
           composer-options: "--prefer-dist --no-interaction"
 
       - name: Execute tests
-        run: composer test
+        run: composer test-parallel
         env:
           REDIS_PORT: 6379
           DB_PORT: 3306
           DB_DATABASE: mixpost_test
-          DB_USERNAME: user
-          DB_PASSWORD: secret
+          DB_USERNAME: root
+          DB_PASSWORD: root
