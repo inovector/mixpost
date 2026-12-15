@@ -30,6 +30,7 @@ use Inovector\Mixpost\Http\Controllers\SystemStatusController;
 use Inovector\Mixpost\Http\Controllers\TagsController;
 use Inovector\Mixpost\Http\Controllers\UpdateAuthUserController;
 use Inovector\Mixpost\Http\Controllers\UpdateAuthUserPasswordController;
+use Inovector\Mixpost\Http\Controllers\UpdatePostScheduledAtController;
 use Inovector\Mixpost\Http\Middleware\Auth as MixpostAuthMiddleware;
 use Inovector\Mixpost\Http\Middleware\HandleInertiaRequests;
 
@@ -63,6 +64,7 @@ Route::middleware([
             Route::post('store', [PostsController::class, 'store'])->name('store');
             Route::get('{post}', [PostsController::class, 'edit'])->name('edit');
             Route::put('{post}', [PostsController::class, 'update'])->name('update');
+            Route::patch('{post}/scheduled-at', UpdatePostScheduledAtController::class)->name('scheduledAt');
             Route::delete('{post}', [PostsController::class, 'destroy'])->name('delete');
 
             Route::post('schedule/{post}', SchedulePostController::class)->name('schedule');
