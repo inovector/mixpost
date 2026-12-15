@@ -99,7 +99,7 @@ defineExpose({ selected, deselectAll })
   <template v-if="!enabled">
     <Alert variant="warning" :closeable="false">You have not configured Unsplash service.</Alert>
 
-    <PrimaryButton :href="route('mixpost.services.index')" class="mt-m">
+    <PrimaryButton :href="route('mixpost.services.index')" class="mt-m w-fit">
       Click to configure
     </PrimaryButton>
   </template>

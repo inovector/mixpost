@@ -71,7 +71,7 @@ return [
     'log_channel' => env('MIXPOST_LOG_CHANNEL'),
 
     /*
-     * The media component is integrated with third-party services Unsplash.com and Tenor.com
+     * The media component is integrated with third-party services Unsplash.com and Giphy.com
      * Defines the default terms for displaying media resources
      */
     'external_media_terms' => ['social', 'mix', 'content', 'popular', 'viral', 'trend', 'light', 'marketing', 'self-hosted', 'ambient', 'writer', 'technology'],

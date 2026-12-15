@@ -10,6 +10,7 @@ import MediaCredit from '@/Components/Media/MediaCredit.vue'
 import NoResult from '@/Components/Util/NoResult.vue'
 import Alert from '@/Components/Util/Alert.vue'
 import PrimaryButton from '@/Components/Button/PrimaryButton.vue'
+import GiphyLogoImg from '@img/giphy.png'
 
 const props = defineProps({
   columns: {
@@ -19,7 +20,7 @@ const props = defineProps({
 })
 
 const enabled = computed(() => {
-  return usePage().props.is_configured_service.tenor
+  return usePage().props.is_configured_service.giphy
 })
 
 const {
@@ -44,7 +45,11 @@ defineExpose({ selected, deselectAll })
 </script>
 <template>
   <div v-if="enabled">
-    <SearchInput v-model="keyword" placeholder="Search Tenor GIFs" />
+    <SearchInput v-model="keyword" placeholder="Search GIPHY" />
+
+    <div class="mt-m flex justify-end">
+      <img :src="GiphyLogoImg" alt="Powered by GIPHY" class="h-5" />
+    </div>
 
     <div v-if="items.length" class="mt-base">
       <Masonry :items="items" :columns="columns">
@@ -57,7 +62,10 @@ defineExpose({ selected, deselectAll })
           >
             <MediaFile :key="item.id" :media="item">
               <template #credit>
-                <MediaCredit>GIF from Tenor</MediaCredit>
+                <MediaCredit>
+                  GIF from
+                  <a :href="item.credit_url" target="_blank" class="link" @click.stop>GIPHY</a>
+                </MediaCredit>
               </template>
             </MediaFile>
           </MediaSelectable>
@@ -71,9 +79,9 @@ defineExpose({ selected, deselectAll })
   </div>
 
   <template v-if="!enabled">
-    <Alert variant="warning" :closeable="false">You have not configured Tenor service.</Alert>
+    <Alert variant="warning" :closeable="false">You have not configured Giphy service.</Alert>
 
-    <PrimaryButton :href="route('mixpost.services.index')" class="mt-m">
+    <PrimaryButton :href="route('mixpost.services.index')" class="mt-m w-fit">
       Click to configure
     </PrimaryButton>
   </template>

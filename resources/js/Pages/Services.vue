@@ -10,7 +10,7 @@ import MenuGroupBody from '@/Components/Sidebar/MenuGroupBody.vue'
 import FacebookIcon from '@/Icons/Facebook.vue'
 import TwitterIcon from '@/Icons/Twitter.vue'
 import UnsplashIcon from '@/Icons/Unsplash.vue'
-import TenorIcon from '@/Icons/Tenor.vue'
+import GiphyIcon from '@/Icons/Giphy.vue'
 
 defineOptions({ layout: AdminLayout })
 
@@ -23,8 +23,8 @@ const FacebookServiceForm = defineAsyncComponent(
 const UnsplashServiceForm = defineAsyncComponent(
   () => import('@/Components/ServiceForm/UnsplashServiceForm.vue')
 )
-const TenorServiceForm = defineAsyncComponent(
-  () => import('@/Components/ServiceForm/TenorServiceForm.vue')
+const GiphyServiceForm = defineAsyncComponent(
+  () => import('@/Components/ServiceForm/GiphyServiceForm.vue')
 )
 
 const pageTitle = 'Third Party Services'
@@ -62,7 +62,7 @@ const tabGroups = [
         icon: markRaw(UnsplashIcon),
         iconClass: 'text-fg-neutral-primary'
       },
-      { key: 'tenor', label: 'Tenor', icon: markRaw(TenorIcon), iconClass: '' }
+      { key: 'giphy', label: 'Giphy', icon: markRaw(GiphyIcon), iconClass: '' }
     ]
   }
 ]
@@ -110,8 +110,8 @@ const tabGroups = [
       <UnsplashServiceForm :form="form.unsplash" />
     </template>
 
-    <template v-if="tab === 'tenor'">
-      <TenorServiceForm :form="form.tenor" />
+    <template v-if="tab === 'giphy'">
+      <GiphyServiceForm :form="form.giphy" />
     </template>
   </SidebarContent>
 </template>

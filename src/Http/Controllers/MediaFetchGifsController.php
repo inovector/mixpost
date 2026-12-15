@@ -5,50 +5,39 @@ namespace Inovector\Mixpost\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Str;
 use Inovector\Mixpost\Http\Resources\MediaResource;
+use Inovector\Mixpost\Integrations\Giphy\Giphy;
 use Inovector\Mixpost\Models\Media;
-use Inovector\Mixpost\Services\TenorService;
+use Inovector\Mixpost\Services\GiphyService;
 use Symfony\Component\HttpFoundation\Response;
 
 class MediaFetchGifsController extends Controller
 {
     public function __invoke(Request $request): AnonymousResourceCollection
     {
-        $clientId = TenorService::getConfiguration('client_id');
-
-        if (! $clientId) {
+        if (! GiphyService::getConfiguration('client_id')) {
             abort(Response::HTTP_FORBIDDEN);
         }
 
-        $terms = config('mixpost.external_media_terms');
+        $items = (new Giphy)->gifs((string) $request->query('keyword', ''), (int) $request->query('page', 1));
 
-        $items = Http::get('https://tenor.googleapis.com/v2/search', [
-            'key' => $clientId,
-            'client_key' => Str::slug(Config::get('app.name', 'mixpost'), '_'),
-            'q' => $request->query('keyword', Arr::random($terms)),
-            'limit' => 30,
-        ]);
-
-        $media = collect($items->json('results', []))->map(function ($item) {
+        $media = collect($items)->map(function ($item) {
             $media = new Media([
-                'name' => $item['content_description'],
+                'name' => $item['title'],
                 'mime_type' => 'image/gif',
                 'disk' => 'external_media',
-                'path' => $item['media_formats']['tinygif']['url'],
+                'path' => $item['images']['original']['url'],
                 'conversions' => [
                     [
                         'disk' => 'stock',
                         'name' => 'thumb',
-                        'path' => $item['media_formats']['tinygif']['url'],
+                        'path' => $item['images']['fixed_height']['url'],
                     ],
                 ],
             ]);
 
             $media->setAttribute('id', $item['id']);
+            $media->setAttribute('credit_url', $item['url'] ?? '');
             $media->setAttribute('download_data', 'false');
 
             return $media;

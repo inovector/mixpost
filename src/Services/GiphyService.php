@@ -5,7 +5,7 @@ namespace Inovector\Mixpost\Services;
 use Inovector\Mixpost\Abstracts\Service;
 use Inovector\Mixpost\Enums\ServiceGroup;
 
-class TenorService extends Service
+class GiphyService extends Service
 {
     public static function group(): ServiceGroup
     {

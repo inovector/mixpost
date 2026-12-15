@@ -12,7 +12,7 @@ use Inovector\Mixpost\Collection\ServiceCollection;
 use Inovector\Mixpost\Exceptions\ServiceNotRegistered;
 use Inovector\Mixpost\Models\Service as ServiceModel;
 use Inovector\Mixpost\Services\FacebookService;
-use Inovector\Mixpost\Services\TenorService;
+use Inovector\Mixpost\Services\GiphyService;
 use Inovector\Mixpost\Services\TwitterService;
 use Inovector\Mixpost\Services\UnsplashService;
 use Inovector\Mixpost\Support\Log;
@@ -34,7 +34,7 @@ class ServiceManager
             FacebookService::class,
             TwitterService::class,
             UnsplashService::class,
-            TenorService::class,
+            GiphyService::class,
         ];
     }
 
