@@ -1,5 +1,5 @@
 <template>
-    <div class="text-sm text-gray-400">
+    <div class="text-xs text-fg-neutral-secondary">
         <slot/>
     </div>
 </template>

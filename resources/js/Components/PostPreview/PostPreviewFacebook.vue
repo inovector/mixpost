@@ -34,15 +34,15 @@ const mainContent = computed(() => {
 });
 </script>
 <template>
-    <Panel class="relative">
+    <Panel minified class="relative text-sm">
         <div class="flex items-center">
-            <span class="inline-flex justify-center items-center shrink-0 w-10 h-10 rounded-full mr-sm">
+            <span class="inline-flex justify-center items-center shrink-0 w-9 h-9 rounded-full mr-s">
                 <img :src="image"
                      class="object-cover w-full h-full rounded-full" alt=""/>
             </span>
             <div class="flex flex-col">
                 <div class="font-medium mr-xs">{{ name }}</div>
-                <div class="text-gray-400 text-sm">19h</div>
+                <div class="text-fg-neutral-secondary text-sm">19h</div>
             </div>
         </div>
 
@@ -53,18 +53,18 @@ const mainContent = computed(() => {
             <Gallery :media="mainContent.media"/>
         </div>
 
-        <div class="mt-5 flex items-center justify-between">
+        <div class="mt-s flex items-center justify-between">
             <div v-tooltip="REPRESENTATIVE_DATA_TEXT" class="flex items-center">
                 <div class="flex mr-xs">
                     <img src="@img/fb-like.svg" class="w-5 h-5 z-10" alt=""/>
                     <img src="@img/fb-wow.svg" class="w-5 h-5 -ml-1" alt=""/>
                 </div>
-                <div class="text-gray-500">116</div>
+                <div class="text-fg-neutral-secondary">116</div>
             </div>
-            <div v-tooltip="REPRESENTATIVE_DATA_TEXT" class="text-gray-500">0 comments</div>
+            <div v-tooltip="REPRESENTATIVE_DATA_TEXT" class="text-fg-neutral-secondary">0 comments</div>
         </div>
 
-        <div class="mt-5 flex items-center justify-around border-t border-b border-gray-200 text-gray-500 py-2">
+        <div class="mt-s flex items-center justify-around border-t border-b border-border text-fg-neutral-secondary py-2">
             <div class="flex items-center">
                 <i :style="{backgroundImage: `url(${fbIconsImgUrl})`, backgroundPosition: '0px -342px', backgroundSize: '25px 867px'}"
                    class="facebook-toolbar-icon"></i>

@@ -11,7 +11,6 @@ import HorizontalGroup from "@/Components/Layout/HorizontalGroup.vue";
 import Error from "@/Components/Form/Error.vue";
 import ReadDocHelp from "@/Components/Util/ReadDocHelp.vue";
 import Checkbox from "../Form/Checkbox.vue";
-import Flex from "../Layout/Flex.vue";
 import InputHidden from "../Form/InputHidden.vue";
 import LabelSuffix from "../Form/LabelSuffix.vue";
 import Label from "../Form/Label.vue";
@@ -41,7 +40,7 @@ const save = () => {
 }
 </script>
 <template>
-    <Panel class="mt-lg">
+    <Panel>
         <template #title>
             <div class="flex items-center">
                 <span class="mr-xs"><FacebookIcon class="text-facebook"/></span>
@@ -58,11 +57,11 @@ const save = () => {
                          class="mt-xs"/>
         </template>
 
-        <HorizontalGroup class="mt-lg">
+        <HorizontalGroup>
             <template #title>
-                <label for="client_id">App ID
+                <Label for="client_id">App ID
                     <LabelSuffix danger>*</LabelSuffix>
-                </label>
+                </Label>
             </template>
 
             <Input v-model="form.configuration.client_id"
@@ -76,11 +75,11 @@ const save = () => {
             </template>
         </HorizontalGroup>
 
-        <HorizontalGroup class="mt-lg">
+        <HorizontalGroup class="mt-base">
             <template #title>
-                <label for="client_secret">App secret
+                <Label for="client_secret">App secret
                     <LabelSuffix danger>*</LabelSuffix>
-                </label>
+                </Label>
             </template>
 
             <InputHidden v-model="form.configuration.client_secret"
@@ -93,24 +92,21 @@ const save = () => {
             </template>
         </HorizontalGroup>
 
-        <HorizontalGroup class="mt-lg">
+        <HorizontalGroup class="mt-base">
             <template #title>
-                <label for="version">API Version</label>
+                <Label for="version">API Version</Label>
             </template>
 
             <Select v-model="form.configuration.api_version"
                     :error="errors['configuration.api_version'] !== undefined"
                     id="version">
+                <option value="v27.0">v27.0</option>
+                <option value="v26.0">v26.0</option>
                 <option value="v25.0">v25.0</option>
                 <option value="v24.0">v24.0</option>
                 <option value="v23.0">v23.0</option>
                 <option value="v22.0">v22.0</option>
                 <option value="v21.0">v21.0</option>
-                <option value="v20.0">v20.0</option>
-                <option value="v19.0">v19.0</option>
-                <option value="v18.0">v18.0</option>
-                <option value="v17.0">v17.0</option>
-                <option value="v16.0">v16.0</option>
             </Select>
 
             <template #footer>
@@ -118,21 +114,21 @@ const save = () => {
             </template>
         </HorizontalGroup>
 
-        <HorizontalGroup class="mt-lg">
+        <HorizontalGroup class="mt-base">
             <template #title>
                 Status
             </template>
 
-            <Flex :responsive="false" class="items-center">
-                <Checkbox v-model:checked="form.active" id="active"/>
-                <Label for="active" class="mb-0!">Active</Label>
-            </Flex>
+            <Label wraps-control>
+                <Checkbox v-model:checked="form.active"/>
+                Active
+            </Label>
 
             <template #footer>
                 <Error :message="errors.active"/>
             </template>
         </HorizontalGroup>
 
-        <PrimaryButton @click="save" class="mt-lg">Save</PrimaryButton>
+        <PrimaryButton @click="save" class="mt-base">Save</PrimaryButton>
     </Panel>
 </template>

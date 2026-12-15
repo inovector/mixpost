@@ -1,5 +1,28 @@
 @reference "./app.css";
 
+:root {
+  --vs-disabled-bg: var(--color-container-mirrored-light);
+}
+
+/* vue-select and floating-vue ship light colors of their own. */
+[data-appearance='dark'] {
+  --vs-colors--lightest: var(--color-border-medium-neutral);
+  --vs-colors--light: var(--color-fg-neutral-secondary);
+  --vs-colors--dark: var(--color-fg-neutral-primary);
+  --vs-state-disabled-bg: var(--color-container-mirrored-light);
+  --vs-selected-bg: var(--color-container-neutral-strong);
+  --vs-dropdown-bg: var(--color-surface);
+  --vs-controls--deselect-text-shadow: none;
+}
+
+[data-appearance='dark'] .v-popper--theme-dropdown .v-popper__inner {
+  color: var(--color-fg-neutral-primary);
+}
+
 .v-popper--theme-dropdown .v-popper__inner {
-    @apply rounded-md border border-gray-200 shadow-mix;
+  @apply rounded-default border border-border-light-neutral bg-container-overlay shadow-overlay backdrop-blur-overlay overflow-hidden;
+}
+
+.v-popper--theme-dropdown .v-popper__arrow-container {
+  @apply hidden;
 }

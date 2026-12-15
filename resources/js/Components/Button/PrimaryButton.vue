@@ -1,45 +1,51 @@
 <script setup>
-import useButtonSize from "@/Composables/useButtonSize"
-import CircleLoadingIcon from "@/Icons/CircleLoading.vue"
+import ButtonCore from '@/Components/Button/ButtonCore.vue'
 
-const props = defineProps({
-    type: {
-        type: String,
-        default: 'button',
-    },
-    size: {
-        type: String,
-        default: 'lg'
-    },
-    isLoading: {
-        type: Boolean,
-        default: false,
-    },
-    hiddenTextOnSmallScreen: {
-        type: Boolean,
-        default: false,
-    }
-});
-
-const {sizeClass} = useButtonSize(props.size);
+defineProps({
+  type: {
+    type: String,
+    default: 'button'
+  },
+  size: {
+    type: String
+  },
+  href: {
+    type: String,
+    default: null
+  },
+  native: {
+    type: Boolean,
+    default: false
+  },
+  isLoading: {
+    type: Boolean,
+    default: false
+  },
+  hiddenTextOnSmallScreen: {
+    type: Boolean,
+    default: false
+  }
+})
 </script>
 
 <template>
-    <button :type="type" :class="sizeClass"
-            class="relative inline-flex items-center bg-indigo-500 border border-transparent rounded-md font-medium text-xs text-white uppercase tracking-widest rtl:tracking-normal hover:bg-indigo-700 active:bg-indigo-700 focus:border-indigo-700 focus:shadow-outline-indigo disabled:bg-indigo-200 disabled:text-gray-600 disabled:cursor-not-allowed transition ease-in-out duration-200">
-        <span v-if="$slots.icon" class="inline-flex"
-              :class="{'sm:mr-xs sm:rtl:mr-0 sm:rtl:ml-xs': $slots.default, 'mr-0 sm:mr-xs sm:rtl:mr-0 sm:rtl:ml-xs': hiddenTextOnSmallScreen, 'mr-xs rtl:mr-xs rtl:ml-xs': !hiddenTextOnSmallScreen && $slots.default}">
-            <slot name="icon"/>
-        </span>
+  <ButtonCore
+    :type="type"
+    :size="size"
+    :href="href"
+    :native="native"
+    :is-loading="isLoading"
+    :hidden-text-on-small-screen="hiddenTextOnSmallScreen"
+    loading-class="bg-primary-500"
+    loading-color-class="text-primary-context"
+    class="bg-primary-500 border border-transparent text-primary-context hover:bg-primary-hover active:bg-primary-active focus:outline-hidden focus-visible:bg-primary-hover focus-visible:shadow-focus disabled:bg-primary-200 disabled:text-fg-neutral-secondary disabled:cursor-not-allowed"
+  >
+    <template v-if="$slots.icon" #icon>
+      <slot name="icon" />
+    </template>
 
-        <span v-if="$slots.default" class="inline-flex items-center"
-              :class="{'hidden sm:inline': hiddenTextOnSmallScreen}">
-            <slot/>
-        </span>
-
-        <span v-if="isLoading"
-              class="absolute left-0 top-0 flex justify-center items-center w-full h-full bg-indigo-500 rounded-md">
-             <CircleLoadingIcon class="animate-spin text-white"/>
-        </span>
-    </button>
+    <template v-if="$slots.default" #default>
+      <slot />
+    </template>
+  </ButtonCore>
 </template>

@@ -41,7 +41,7 @@ const findUserTag = (doc) => {
             const from = position + index
             const to = from + hashtag.length
             const decoration = Decoration.inline(from, to, {
-                class: 'text-blue-500'
+                class: 'text-link'
             })
 
             decorations.push(decoration)

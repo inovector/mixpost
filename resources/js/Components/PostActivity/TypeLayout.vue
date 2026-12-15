@@ -3,7 +3,7 @@ import CreatedAt from "./CreatedAt.vue";
 </script>
 <template>
     <div class="flex flex-col">
-        <div class="text-gray-700">
+        <div class="text-sm text-fg-neutral-primary">
             <slot/>
         </div>
 

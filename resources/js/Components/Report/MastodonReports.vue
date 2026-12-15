@@ -1,69 +1,60 @@
 <script setup>
-import Panel from "@/Components/Surface/Panel.vue";
-import ChartBar from "@/Components/Package/ChartBar.vue";
+import Panel from '@/Components/Surface/Panel.vue'
+import ChartTrend from '@/Components/Chart/ChartTrend.vue'
+import AnalyticsMetric from '@/Components/Analytics/AnalyticsMetric.vue'
+import AnalyticsEmptyState from '@/Components/Analytics/AnalyticsEmptyState.vue'
 
 const props = defineProps({
-    data: {
-        type: Object,
-        required: true
-    },
-    isLoading: {
-        type: Boolean,
-        required: true,
-    }
+  data: {
+    type: Object,
+    required: true
+  },
+  isLoading: {
+    type: Boolean,
+    required: true
+  }
 })
 
-const getMetricCount = (value) => {
-    return props.data.metrics.hasOwnProperty(value) ? props.data.metrics[value] : 0;
+const getMetricCount = value => {
+  return props.data.metrics?.[value] ?? 0
 }
 
-const getAudienceData = (value) => {
-    return props.data.audience.hasOwnProperty(value) ? props.data.audience[value] : []
+const getAudienceData = value => {
+  return props.data.audience?.[value] ?? []
 }
-
 </script>
 <template>
-    <div class="row-px mt-2xl">
-        <div class="grid grid-cols-3 gap-sm">
-            <Panel>
-                <template #title><span v-tooltip="'The number of replies to your posts'">Replies</span>
-                </template>
-                <div class="font-bold text-indigo-500 text-2xl">{{ getMetricCount('replies') }}</div>
-            </Panel>
-
-            <Panel>
-                <template #title><span v-tooltip="'The number of times your posts have been reblogs'">Reblogs</span>
-                </template>
-                <div class="font-bold text-indigo-500 text-2xl">{{ getMetricCount('reblogs') }}</div>
-            </Panel>
-
-            <Panel>
-                <template #title><span v-tooltip="'The number of times your posts have been added to favorites'">Favourites</span>
-                </template>
-                <div class="font-bold text-indigo-500 text-2xl">{{ getMetricCount('favourites') }}</div>
-            </Panel>
-        </div>
+  <div class="mt-base">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-s">
+      <AnalyticsMetric
+        label="Replies"
+        tooltip="The number of replies to your posts"
+        :value="getMetricCount('replies')"
+        size="primary"
+      />
+      <AnalyticsMetric
+        label="Reblogs"
+        tooltip="The number of times your posts have been reblogged"
+        :value="getMetricCount('reblogs')"
+        size="primary"
+      />
+      <AnalyticsMetric
+        label="Favourites"
+        tooltip="The number of times your posts have been added to favourites"
+        :value="getMetricCount('favourites')"
+        size="primary"
+      />
     </div>
-
-    <div class="row-px mt-2xl">
-        <Panel>
-            <template #title>Audience</template>
-            <template #description>The number of followers per day during the selected period</template>
-            <ChartBar :data="{
-                labels: getAudienceData('labels'),
-                datasets: [
-                    {
-                        label: 'Followers',
-                        type: 'line',
-                        data: getAudienceData('values'),
-                        borderColor: '#3F3795',
-                        pointBackgroundColor: '#4F46BB',
-                        pointBorderColor: '#4F46BB',
-                        yAxisID: 'y1',
-                        order: 0,
-                    }
-                ]
-            }"/>
-        </Panel>
-    </div>
+    <Panel class="mt-s">
+      <template #title>Audience</template>
+      <template #description>The number of followers per day during the selected period</template>
+      <ChartTrend
+        v-if="getAudienceData('labels').length"
+        label="Followers"
+        :labels="getAudienceData('labels')"
+        :aggregates="getAudienceData('values')"
+      />
+      <AnalyticsEmptyState v-else-if="!isLoading" message="No data available" />
+    </Panel>
+  </div>
 </template>

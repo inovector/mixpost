@@ -1,5 +1,5 @@
 <script setup>
-import EditorButton from "../Button/EditorButton.vue";
+import GhostButton from "../Button/GhostButton.vue";
 import ProLabel from "./ProLabel.vue";
 import UpgradePro from "./UpgradePro.vue";
 
@@ -15,17 +15,25 @@ defineProps({
 });
 </script>
 <template>
-    <div class="relative group z-10">
-        <UpgradePro>
-            <template #trigger>
-                <EditorButton v-tooltip="tooltip" class="text-indigo-200!">
-                    <slot/>
-                </EditorButton>
-            </template>
-        </UpgradePro>
+  <div class="relative group">
+    <UpgradePro>
+      <template #trigger>
+        <GhostButton v-tooltip="tooltip" size="xs" class="text-fg-neutral-tertiary!">
+          <template #icon>
+            <slot />
+          </template>
+        </GhostButton>
+      </template>
+    </UpgradePro>
 
-        <div :class="{'opacity-0 group-hover:opacity-100 transition-opacity ease-in-out duration-200': showLabelHover}" class="absolute top-0 right-0 -mt-xs -mr-xs">
-            <ProLabel :withTitle="false" paddingClass="py-[1px] px-[1px]"/>
-        </div>
+    <div
+      :class="{
+        'opacity-0 group-hover:opacity-100 transition-opacity ease-in-out duration-200':
+          showLabelHover
+      }"
+      class="pointer-events-none absolute top-0 right-0 -mt-xxs -mr-xxs"
+    >
+      <ProLabel :with-title="false" padding-class="p-[1px]" />
     </div>
+  </div>
 </template>

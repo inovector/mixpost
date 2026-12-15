@@ -10,11 +10,11 @@ import HorizontalGroup from "@/Components/Layout/HorizontalGroup.vue";
 import Error from "@/Components/Form/Error.vue";
 import ReadDocHelp from "@/Components/Util/ReadDocHelp.vue";
 import Select from "../Form/Select.vue";
-import Flex from "../Layout/Flex.vue";
 import Checkbox from "../Form/Checkbox.vue";
 import Label from "../Form/Label.vue";
 import InputHidden from "../Form/InputHidden.vue";
 import LabelSuffix from "../Form/LabelSuffix.vue";
+import ClipboardCard from "../Util/ClipboardCard.vue";
 
 const props = defineProps({
     form: {
@@ -32,7 +32,7 @@ const save = () => {
     router.put(route('mixpost.services.update', {service: 'twitter'}), props.form, {
         preserveScroll: true,
         onSuccess() {
-            notify('success', 'Twitter service have been saved');
+            notify('success', 'X service have been saved');
         },
         onError: (err) => {
             errors.value = err;
@@ -44,21 +44,21 @@ const save = () => {
     <Panel>
         <template #title>
             <div class="flex items-center">
-                <span class="mr-xs"><TwitterIcon class="text-twitter"/></span>
+                <span class="mr-xs"><TwitterIcon class="text-fg-neutral-primary"/></span>
                 <span>X</span>
             </div>
         </template>
 
         <template #description>
-            <a href="https://developer.twitter.com/en/portal/projects-and-apps" class="link" target="_blank">
-                Create an App on Twitter</a>.
+            <a href="https://console.x.com/" class="link" target="_blank">
+                Create an App on X</a> and turn on OAuth 2.0 in its authentication settings.
             <ReadDocHelp :href="`${$page.props.mixpost.docs_link}/services/social/x`"
                          class="mt-xs"/>
         </template>
 
-        <HorizontalGroup class="mt-lg">
+        <HorizontalGroup>
             <template #title>
-                <label for="client_id">API Key <LabelSuffix danger>*</LabelSuffix></label>
+                <Label for="client_id">Client ID <LabelSuffix danger>*</LabelSuffix></Label>
             </template>
 
             <Input v-model="form.configuration.client_id"
@@ -72,9 +72,9 @@ const save = () => {
             </template>
         </HorizontalGroup>
 
-        <HorizontalGroup class="mt-lg">
+        <HorizontalGroup class="mt-base">
             <template #title>
-                <label for="client_secret">API Secret <LabelSuffix danger>*</LabelSuffix></label>
+                <Label for="client_secret">Client Secret <LabelSuffix danger>*</LabelSuffix></Label>
             </template>
 
             <InputHidden v-model="form.configuration.client_secret"
@@ -87,16 +87,15 @@ const save = () => {
             </template>
         </HorizontalGroup>
 
-        <HorizontalGroup class="mt-lg">
+        <HorizontalGroup class="mt-base">
             <template #title>
-                <label for="tier">Tier</label>
+                <Label for="tier">Tier</Label>
             </template>
 
             <Select v-model="form.configuration.tier"
                     :error="errors['configuration.tier'] !== undefined"
                     id="tier">
                 <option value="pay_as_you_go">Pay as you go (Recommended)</option>
-                <option value="legacy">Legacy</option>
                 <option value="free">Free</option>
                 <option value="basic">Basic</option>
             </Select>
@@ -106,21 +105,27 @@ const save = () => {
             </template>
         </HorizontalGroup>
 
-        <HorizontalGroup class="mt-lg">
+        <HorizontalGroup class="mt-base">
             <template #title>
                 Status
             </template>
 
-            <Flex :responsive="false" class="items-center">
-                <Checkbox v-model:checked="form.active" id="active"/>
-                <Label for="active" class="mb-0!">Active</Label>
-            </Flex>
+            <Label wraps-control>
+                <Checkbox v-model:checked="form.active"/>
+                Active
+            </Label>
 
             <template #footer>
                 <Error :message="errors.active"/>
             </template>
         </HorizontalGroup>
 
-        <PrimaryButton @click="save" class="mt-lg">Save</PrimaryButton>
+        <PrimaryButton @click="save" class="mt-base">Save</PrimaryButton>
+    </Panel>
+
+    <Panel class="mt-base">
+        <template #title>Callback URL</template>
+
+        <ClipboardCard full-width>{{ route('mixpost.callbackSocialProvider', {provider: 'twitter'}) }}</ClipboardCard>
     </Panel>
 </template>

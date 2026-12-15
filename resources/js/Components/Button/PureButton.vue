@@ -1,31 +1,60 @@
 <script setup>
-defineProps({
-    type: {
-        type: String,
-        default: 'button',
-    },
-    destructive: {
-        type: Boolean,
-        default: false,
-    },
-    hiddenTextOnSmallScreen: {
-        type: Boolean,
-        default: false,
-    }
-});
-</script>
-<template>
-    <button :type="type"
-            :class="{'text-gray-400 hover:text-indigo-500': !destructive, 'text-red-500 hover:text-red-600': destructive}"
-            class="relative inline-flex items-center disabled:cursor-not-allowed transition-colors ease-in-out duration-200"
-    >
-        <span v-if="$slots.icon" class="inline-flex"
-              :class="{'sm:mr-xs': $slots.default, 'mr-0 sm:mr-xs': hiddenTextOnSmallScreen, 'mr-xs': !hiddenTextOnSmallScreen && $slots.default}">
-            <slot name="icon"/>
-        </span>
+import ButtonCore from '@/Components/Button/ButtonCore.vue'
 
-        <span v-if="$slots.default" class="inline-flex items-center" :class="{'hidden sm:inline': hiddenTextOnSmallScreen}">
-            <slot/>
-        </span>
-    </button>
+defineProps({
+  type: {
+    type: String,
+    default: 'button'
+  },
+  size: {
+    type: String,
+    default: ''
+  },
+  destructive: {
+    type: Boolean,
+    default: false
+  },
+  destructiveOnHover: {
+    type: Boolean,
+    default: false
+  },
+  linkStyle: {
+    type: Boolean,
+    default: false
+  },
+  isLoading: {
+    type: Boolean,
+    default: false
+  },
+  hiddenTextOnSmallScreen: {
+    type: Boolean,
+    default: false
+  }
+})
+</script>
+
+<template>
+  <ButtonCore
+    :type="type"
+    :size="size"
+    :is-loading="isLoading"
+    :hidden-text-on-small-screen="hiddenTextOnSmallScreen"
+    loading-class="justify-start!"
+    class="focus:outline-hidden focus-visible:shadow-focus disabled:cursor-not-allowed"
+    :class="{
+      'text-fg-neutral-secondary hover:text-primary-500':
+        !destructive && !destructiveOnHover && !linkStyle,
+      'text-fg-neutral-secondary hover:text-fg-danger': destructiveOnHover,
+      'text-link hover:text-link-hover': linkStyle,
+      'text-fg-danger hover:text-fg-danger-hover': destructive
+    }"
+  >
+    <template v-if="$slots.icon" #icon>
+      <slot name="icon" />
+    </template>
+
+    <template v-if="$slots.default" #default>
+      <slot />
+    </template>
+  </ButtonCore>
 </template>

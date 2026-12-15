@@ -1,5 +1,9 @@
 @reference "./app.css";
 
 .v-popper--theme-tooltip .v-popper__inner {
-    @apply bg-indigo-800 rounded-md border-none max-w-[300px];
+  @apply bg-container-inverted text-fg-inverted rounded-default border-none max-w-[300px];
+}
+
+.v-popper--theme-tooltip .v-popper__arrow-outer {
+  @apply border-container-inverted;
 }

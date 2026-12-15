@@ -1,43 +1,42 @@
 <script setup>
-import {computed, inject} from "vue";
-import Dropdown from "@/Components/Dropdown/Dropdown.vue";
-import DropdownItem from "@/Components/Dropdown/DropdownItem.vue"
-import SecondaryButton from "@/Components/Button/SecondaryButton.vue"
-import ChevronDownIcon from "@/Icons/ChevronDown.vue"
-import CalendarIcon from "@/Icons/Calendar.vue"
+import { inject } from 'vue'
+import Dropdown from '@/Components/Dropdown/Dropdown.vue'
+import DropdownItem from '@/Components/Dropdown/DropdownItem.vue'
+import TertiaryButton from '@/Components/Button/TertiaryButton.vue'
+import ChevronDownIcon from '@/Icons/ChevronDownMini.vue'
+import CalendarIcon from '@/Icons/CalendarMini.vue'
 
-const calendarType = inject('calendarType');
+const calendarType = inject('calendarType')
 
-const typeName = computed(() => {
-    return {
-        'month': 'Month',
-        'week': 'Week'
-    }[calendarType.value]
-});
-
-const select = (type) => {
-    calendarType.value = type;
+const select = type => {
+  calendarType.value = type
 }
 </script>
 <template>
-    <Dropdown width-classes="w-32" placement="bottom">
-        <template #trigger>
-            <SecondaryButton size="sm">
-                <span class="inline-block mr-xs">{{ typeName }}</span>
-                <ChevronDownIcon/>
-            </SecondaryButton>
+  <Dropdown placement="bottom">
+    <template #trigger>
+      <TertiaryButton size="sm">
+        <span class="inline-block mr-xs">{{ calendarType === 'month' ? 'Month' : 'Week' }}</span>
+        <ChevronDownIcon />
+      </TertiaryButton>
+    </template>
+
+    <template #content>
+      <DropdownItem as="button" @click="select('month')">
+        <template #icon>
+          <CalendarIcon />
         </template>
 
-        <template #content>
-            <DropdownItem as="button" @click="select('month')">
-                <CalendarIcon class="w-5! h-5! mr-1"/>
-                Month
-            </DropdownItem>
+        Month
+      </DropdownItem>
 
-            <DropdownItem as="button" @click="select('week')">
-                <CalendarIcon class="w-5! h-5! mr-1"/>
-                Week
-            </DropdownItem>
+      <DropdownItem as="button" @click="select('week')">
+        <template #icon>
+          <CalendarIcon />
         </template>
-    </Dropdown>
+
+        Week
+      </DropdownItem>
+    </template>
+  </Dropdown>
 </template>

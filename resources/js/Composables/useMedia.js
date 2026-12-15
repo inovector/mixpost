@@ -10,8 +10,8 @@ const useMedia = (routeName = 'mixpost.media.fetchUploads', routeParams = {}) =>
 
     const tabs = computed(() => {
         return {
-            'uploads': 'Upload',
-            'stock': 'Stock Photos',
+            'uploads': 'Uploads',
+            'stock': 'Stock',
             'gifs': 'GIFs'
         };
     })

@@ -2,11 +2,8 @@
 import {ref} from "vue";
 import DialogModal from "../Modal/DialogModal.vue";
 import LockOpen from "../../Icons/LockOpen.vue";
-import Flex from "../Layout/Flex.vue";
-import MenuDelimiter from "../Sidebar/MenuDelimiter.vue";
 import Check from "../../Icons/Check.vue";
 import QuestionMarkCircle from "../../Icons/QuestionMarkCircle.vue";
-import PureButton from "../Button/PureButton.vue";
 import ProLabel from "./ProLabel.vue";
 import UnlockButton from "./UnlockButton.vue";
 
@@ -80,59 +77,57 @@ const features = [
 ];
 </script>
 <template>
-    <template v-if="!$slots.trigger">
-        <div role="button" @click="open" class="relative">
-            <ProLabel/>
-        </div>
+  <div v-if="!$slots.trigger" role="button" class="relative" @click="open">
+    <ProLabel />
+  </div>
+
+  <div v-else role="button" class="relative" @click="open">
+    <slot name="trigger" />
+  </div>
+
+  <DialogModal
+    :show="show"
+    max-width="lg"
+    :closeable="true"
+    :scrollable-body="true"
+    @close="close"
+  >
+    <template #header>
+      <span class="inline-flex items-center gap-xs">
+        <LockOpen class="text-primary-500" />
+        Unlock Pro Features
+      </span>
     </template>
 
-    <template v-else>
-        <div role="button" @click="open" class="relative">
-            <slot name="trigger"/>
-        </div>
+    <template #body>
+      <p class="font-medium text-fg-neutral-primary">
+        Maximize your impact with Mixpost Pro features.
+      </p>
+      <p class="mt-xs text-sm text-fg-neutral-secondary">
+        Mixpost Pro gives powerful tools for efficient social media management, saving time and
+        boosting collaboration for impactful content creation.
+      </p>
+
+      <UnlockButton />
+
+      <div class="mt-base pt-base border-t border-border">
+        <p class="text-sm">Mixpost <span class="font-medium">Pro</span> gives:</p>
+        <ul class="mt-s flex flex-col gap-xs">
+          <li
+            v-for="(feature, index) in features"
+            :key="index"
+            class="flex items-center gap-xs text-sm"
+          >
+            <Check class="shrink-0 w-4! h-4! text-fg-success" />
+            <span>{{ feature.name }}</span>
+            <QuestionMarkCircle
+              v-if="feature.desc"
+              v-tooltip="feature.desc"
+              class="shrink-0 w-4! h-4! text-fg-neutral-tertiary"
+            />
+          </li>
+        </ul>
+      </div>
     </template>
-
-    <DialogModal :show="show"
-                 max-width="lg"
-                 :closeable="true"
-                 :scrollable-body="true"
-                 @close="close">
-        <template #header>
-            <Flex>
-                <LockOpen/>
-                <span class="bg-clip-text text-transparent font-medium bg-linear-to-r from-purple-500 to-indigo-500">Unlock Pro Features</span>
-            </Flex>
-        </template>
-
-        <template #body>
-            <p class="font-medium">Maximize your impact with Mixpost Pro features.</p>
-            <p class="mt-xs">Mixpost Pro gives powerful tools for efficient social media management, saving time and boosting
-                collaboration for impactful content creation.</p>
-
-            <UnlockButton/>
-
-            <MenuDelimiter class="mt-md"/>
-
-            <div class="mt-md">
-                <p>Mixpost <span class="font-medium">Pro</span> gives:</p>
-                <ul class="mt-xs">
-                    <template v-for="(feature, index) in features" :key="index">
-                        <li class="flex items-center gap-xs mb-xs last:mb-0">
-                            <div>
-                                <Check class="text-green-500"/>
-                            </div>
-                            <Flex>
-                                {{ feature.name }}
-                                <template v-if="feature.desc"> <span><PureButton class="inline-block">
-                                        <template #icon>
-                                            <QuestionMarkCircle class="w-5! h-5!" v-tooltip="feature.desc"/>
-                                        </template></PureButton></span>
-                                </template>
-                            </Flex>
-                        </li>
-                    </template>
-                </ul>
-            </div>
-        </template>
-    </DialogModal>
+  </DialogModal>
 </template>

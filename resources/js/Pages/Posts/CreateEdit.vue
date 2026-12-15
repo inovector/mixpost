@@ -11,7 +11,12 @@ import PageHeader from "@/Components/DataDisplay/PageHeader.vue";
 import PostForm from "@/Components/Post/PostForm.vue";
 import PostActions from "@/Components/Post/PostActions.vue";
 import PostPreviewProviders from "@/Components/Post/PostPreviewProviders.vue"
-import SecondaryButton from "@/Components/Button/SecondaryButton.vue"
+import PostDeliveryList from "@/Components/Post/PostDeliveryList.vue"
+import PaperAirplaneIcon from "@/Icons/PaperAirplane.vue"
+import TertiaryButton from "@/Components/Button/TertiaryButton.vue"
+import StatusDot from "@/Components/DataDisplay/StatusDot.vue"
+import PostTags from "@/Components/Post/PostTags.vue"
+import TagIcon from "@/Icons/Tag.vue"
 import PostStatus from "@/Components/Post/PostStatus.vue";
 import Alert from "@/Components/Util/Alert.vue";
 import PostErrors from "@/Components/Post/PostErrors.vue";
@@ -20,7 +25,7 @@ import PostActivity from "../../Components/PostActivity/PostActivity.vue";
 import Tabs from "../../Components/Navigation/Tabs.vue";
 import Tab from "../../Components/Navigation/Tab.vue";
 import SidebarIcon from "@/Icons/Sidebar.vue";
-import ChatBubbleBottomCenterText from "../../Icons/ChatBubbleBottomCenterText.vue";
+import ChatBubbleLeftRight from "../../Icons/ChatBubbleLeftRight.vue";
 import ProLabel from "../../Components/Pro/ProLabel.vue";
 
 const props = defineProps(['post', 'schedule_at', 'accounts', 'prefill']);
@@ -39,10 +44,44 @@ const isLoading = ref(false);
 const triedToSave = ref(false);
 const hasError = ref(false);
 
-const tab = ref('preview');
+// Once an account has gone out (or failed to), how it went matters more than the preview.
+const hasSettledAccounts = computed(() => {
+    if (!props.post) {
+        return false;
+    }
+
+    return props.post.accounts.some(account => account.external_url || (account.errors && Object.keys(account.errors).length));
+});
+
+const hasFailedAccounts = computed(() => {
+    if (!props.post) {
+        return false;
+    }
+
+    return props.post.accounts.some(account => !account.external_url && account.errors && Object.keys(account.errors).length);
+});
+
+const tab = ref(hasSettledAccounts.value ? 'delivery' : 'preview');
 
 const setTab = (id) => {
     tab.value = id;
+    sectionScrollProgress.value = 0;
+}
+
+const tabTitles = {
+    delivery: 'Delivery',
+    preview: 'Preview',
+    tags: 'Labels',
+    activity: 'Activity',
+};
+
+// The section blurs under its title as it scrolls away, the same way the settings sidebar does.
+const SECTION_FADE_HEIGHT = 40;
+
+const sectionScrollProgress = ref(0);
+
+const onSectionScroll = (event) => {
+    sectionScrollProgress.value = Math.min(event.target.scrollTop / SECTION_FADE_HEIGHT, 1);
 }
 
 const {isInHistory, isScheduleProcessing, editAllowed} = usePost();
@@ -63,6 +102,24 @@ const postAccounts = computed(() => {
     }
 
     return props.accounts.filter(account => form.accounts.includes(account.id));
+});
+
+// The post prop only moves on a reload, while the selection is saved in the background, so the
+// delivery list follows the form and an account keeps whatever the server knows about it.
+const deliveryItem = computed(() => {
+    const delivered = new Map(props.post.accounts.map(account => [account.id, account]));
+
+    return {
+        ...props.post,
+        accounts: postAccounts.value.map(account => delivered.get(account.id) || account),
+    };
+});
+
+// Bring the delivery forward the moment publishing starts instead of leaving it behind the preview.
+watch(isScheduleProcessing, (publishing) => {
+    if (publishing) {
+        setTab('delivery');
+    }
 });
 
 const store = (data) => {
@@ -155,93 +212,165 @@ watch(form, debounce(() => {
 }, 300))
 </script>
 <template>
-    <Head title="Your post"/>
+  <Head title="Your post" />
 
-    <div class="flex flex-col grow h-full overflow-y-auto">
-        <div class="flex flex-row h-full overflow-y-auto">
-            <div class="w-full h-full flex flex-col overflow-x-hidden overflow-y-auto">
-                <div class="flex flex-col h-full">
-                    <PostErrors/>
+  <div class="flex flex-col grow h-full overflow-y-auto">
+    <div class="flex flex-row h-full overflow-y-auto">
+      <div class="w-full h-full flex flex-col overflow-x-hidden overflow-y-auto">
+        <div class="flex flex-col h-full">
+          <PostErrors />
 
-                    <div class="row-py h-full overflow-y-auto">
-                        <PageHeader title="Your post">
-                            <div v-if="$page.props.post" class="flex items-center">
-                                <PostStatus :value="$page.props.post.status"/>
-                                <div class="flex items-center ml-lg">
-                                    <div
-                                        :class="{'hidden': !triedToSave, 'animate-ping': isLoading, 'bg-lime-500': !hasError, 'bg-red-500': hasError}"
-                                        class="w-4 h-4 mr-xs rounded-full"></div>
-                                    <div v-if="!hasError && triedToSave">Saved</div>
-                                    <div v-if="hasError">Error on saving</div>
-                                </div>
-                            </div>
-                        </PageHeader>
-
-                        <div class="w-full max-w-(--container-7xl) mx-auto row-px">
-                            <Alert v-if="isInHistory" :closeable="false" class="mb-lg">
-                                Posts in history cannot be edited.
-                            </Alert>
-
-                            <Alert v-if="isScheduleProcessing" :closeable="false" variant="warning" class="mb-lg">
-                                This post is being published, check back shortly!
-                            </Alert>
-
-                            <PostForm :form="form" :accounts="$page.props.accounts"/>
-                        </div>
-                    </div>
+          <div class="grow min-h-0 overflow-y-auto">
+            <PageHeader title="Your post">
+              <template #afterTitle>
+                <div v-if="$page.props.post" class="flex items-center">
+                  <PostStatus :value="$page.props.post.status" />
+                  <div
+                    class="flex items-center text-sm font-medium"
+                    :class="{ 'ml-s': triedToSave || hasError }"
+                  >
+                    <StatusDot
+                      :variant="hasError ? 'error' : 'success'"
+                      :class="{ hidden: !triedToSave, 'animate-ping': isLoading }"
+                      class="mr-xxs"
+                    />
+                    <div v-if="!hasError && triedToSave">Saved</div>
+                    <div v-if="hasError">Error on saving</div>
+                  </div>
                 </div>
+              </template>
+            </PageHeader>
+
+            <div class="w-full m-container mx-auto row-px row-py">
+              <Alert v-if="isInHistory" :closeable="false" class="mb-base">
+                Posts in history cannot be edited.
+              </Alert>
+
+              <Alert v-if="isScheduleProcessing" :closeable="false" variant="warning" class="mb-base">
+                This post is being published, check back shortly!
+              </Alert>
+
+              <PostForm :form="form" :accounts="$page.props.accounts" />
             </div>
-            <div :class="{'translate-x-0 pb-32': showPreview, 'translate-x-full md:translate-x-0': !showPreview}"
-                 class="fixed md:relative w-full md:w-[750px] h-full overflow-x-hidden overflow-y-auto flex flex-col border-l border-gray-200 bg-stone-500 transition-transform ease-in-out duration-200">
-                <Teleport v-if="isMounted && form.accounts.length" to="#navRightButton">
-                    <SecondaryButton @click="showPreview = !showPreview" size="xs" class="md:hidden">
-                        <template #icon>
-                            <SidebarIcon/>
-                        </template>
-                    </SecondaryButton>
-                </Teleport>
+          </div>
 
-                <div class="flex pb-md flex-col h-full">
-                    <div class="flex flex-col h-full">
-                        <div class="row-px pt-md relative border-b border-gray-200">
-                            <Tabs>
-                                <Tab @click="setTab('preview')" :active="tab === 'preview'">
-
-                                    <template #icon>
-                                        <EyeIcon/>
-                                    </template>
-                                    Preview
-                                </Tab>
-
-                                <Tab @click="setTab('activity')" :active="tab === 'activity'"
-                                class="relative">
-                                    <template #icon>
-                                        <ChatBubbleBottomCenterText/>
-                                    </template>
-                                    Activity
-
-                                    <ProLabel class="ml-xs"/>
-                                </Tab>
-                            </Tabs>
-                        </div>
-
-                        <div class="flex flex-col h-full overflow-y-auto">
-                            <template v-if="tab === 'preview'">
-                                <PostPreviewProviders :accounts="postAccounts"
-                                                      :versions="form.versions"
-                                                      class="row-px row-pt"
-                                />
-                            </template>
-
-                            <template v-if="tab === 'activity'">
-                                <PostActivity :post="$page.props.post"/>
-                            </template>
-                        </div>
-                    </div>
-                </div>
-            </div>
+          <PostActions :form="form" class="shrink-0" />
         </div>
+      </div>
+      <div
+        :class="{
+          'translate-x-0': showPreview,
+          'translate-x-full lg:translate-x-0': !showPreview
+        }"
+        class="fixed lg:relative w-full lg:w-[490px] lg:max-w-[50%] lg:shrink-0 h-full overflow-hidden flex flex-col border-l border-border bg-surface transition-transform ease-in-out duration-200"
+      >
+        <Teleport v-if="isMounted && form.accounts.length" to="#navRightButton">
+          <TertiaryButton
+            aria-label="Preview"
+            :aria-pressed="showPreview"
+            size="sm"
+            class="lg:hidden"
+            @click="showPreview = !showPreview"
+          >
+            <template #icon>
+              <SidebarIcon />
+            </template>
+          </TertiaryButton>
+        </Teleport>
 
-        <PostActions :form="form"/>
+        <div class="flex flex-row h-full min-h-0">
+          <div class="shrink-0 flex flex-col px-m py-s">
+            <Tabs vertical>
+              <Tab
+                v-tooltip="'Delivery'"
+                :active="tab === 'delivery'"
+                :disabled="$page.props.post === null"
+                @click="setTab('delivery')"
+              >
+                <template #icon>
+                  <span class="relative inline-flex">
+                    <PaperAirplaneIcon />
+                    <span
+                      v-if="hasFailedAccounts"
+                      class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-fg-error"
+                    />
+                  </span>
+                </template>
+              </Tab>
+              <Tab v-tooltip="'Preview'" :active="tab === 'preview'" @click="setTab('preview')">
+                <template #icon>
+                  <EyeIcon />
+                </template>
+              </Tab>
+              <Tab v-tooltip="'Labels'" :active="tab === 'tags'" @click="setTab('tags')">
+                <template #icon>
+                  <TagIcon />
+                </template>
+              </Tab>
+              <Tab
+                v-tooltip="'Activity'"
+                :active="tab === 'activity'"
+                class="relative"
+                @click="setTab('activity')"
+              >
+                <template #icon>
+                  <span class="relative inline-flex">
+                    <ChatBubbleLeftRight />
+                    <ProLabel
+                      :with-title="false"
+                      padding-class="p-px"
+                      class="absolute! -top-1.5 -right-2"
+                    />
+                  </span>
+                </template>
+              </Tab>
+            </Tabs>
+          </div>
+
+          <div class="grow min-w-0 flex flex-col min-h-0">
+            <div class="shrink-0 px-m pt-m pl-0 flex items-start justify-between gap-s">
+              <div
+                class="inline-flex items-center gap-xs text-xs leading-5 font-medium text-fg-neutral-secondary"
+              >
+                {{ tabTitles[tab] }}
+                <ProLabel v-if="tab === 'activity'" />
+              </div>
+            </div>
+
+            <div
+              class="relative grow min-h-0 flex flex-col"
+              :style="{ '--scroll-progress': sectionScrollProgress }"
+              @scroll.capture="onSectionScroll"
+            >
+              <div
+                class="pointer-events-none absolute inset-x-0 top-0 z-10 h-l scroll-blur-fade-b"
+              />
+
+              <div class="grow min-h-0 flex flex-col overflow-y-auto scroll-fade-t">
+                <template v-if="tab === 'delivery' && $page.props.post !== null">
+                  <PostDeliveryList :item="deliveryItem" class="p-m pl-0" />
+                </template>
+
+                <template v-if="tab === 'preview'">
+                  <PostPreviewProviders
+                    :accounts="postAccounts"
+                    :versions="form.versions"
+                    class="p-m pl-0"
+                  />
+                </template>
+
+                <template v-if="tab === 'tags'">
+                  <PostTags :items="form.tags" class="p-m pl-0" @update="form.tags = $event" />
+                </template>
+
+                <template v-if="tab === 'activity'">
+                  <PostActivity :post="$page.props.post" class="pb-m" />
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
 </template>

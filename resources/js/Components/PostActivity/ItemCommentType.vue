@@ -11,7 +11,7 @@ defineProps({
     },
     bg: {
         type: String,
-        default: 'bg-lime-200',
+        default: 'bg-container-success',
     },
     created_at: {
         type: String,
@@ -20,7 +20,7 @@ defineProps({
 })
 </script>
 <template>
-    <div class="group relative border bg-white border-gray-200 rounded-lg p-md">
+    <div class="group relative border bg-surface border-border rounded-default p-m text-sm">
         <Flex :responsive="false" class="justify-between">
             <Flex :responsive="false">
                 <div :class="bg" class="w-7 h-7 rounded-full flex items-center justify-center p-xs">
@@ -38,18 +38,18 @@ defineProps({
             </div>
         </div>
 
-        <Flex :responsive="false" class="border-t border-gray-200 mt-xs pt-md items-start justify-between">
+        <Flex :responsive="false" class="border-t border-border mt-xs pt-s items-start justify-between">
             <Flex :wrap="true">
-                <div class="border border-gray-200 rounded-xl px-[6px] hover:bg-indigo transition-colors duration-200">
+                <div class="border border-border rounded-chip px-[6px]">
                     👍
                 </div>
 
-                <div class="border border-gray-200 rounded-xl px-[6px] hover:bg-indigo transition-colors duration-200">
+                <div class="border border-border rounded-chip px-[6px]">
                     ✅
                 </div>
             </Flex>
 
-            <PureButton>
+            <PureButton size="xs">
                 1 reply
             </PureButton>
         </Flex>

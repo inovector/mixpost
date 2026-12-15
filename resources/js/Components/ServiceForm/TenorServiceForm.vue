@@ -10,7 +10,6 @@ import Error from "@/Components/Form/Error.vue";
 import ReadDocHelp from "@/Components/Util/ReadDocHelp.vue";
 import TenorIcon from "@/Icons/Tenor.vue";
 import LabelSuffix from "../Form/LabelSuffix.vue";
-import Flex from "../Layout/Flex.vue";
 import Checkbox from "../Form/Checkbox.vue";
 import Label from "../Form/Label.vue";
 
@@ -57,9 +56,9 @@ const save = () => {
                          class="mt-xs"/>
         </template>
 
-        <HorizontalGroup class="mt-lg">
+        <HorizontalGroup>
             <template #title>
-                <label for="client_id">API Key <LabelSuffix danger>*</LabelSuffix></label>
+                <Label for="client_id">API Key <LabelSuffix danger>*</LabelSuffix></Label>
             </template>
 
             <Input v-model="form.configuration.client_id"
@@ -73,21 +72,21 @@ const save = () => {
             </template>
         </HorizontalGroup>
 
-        <HorizontalGroup class="mt-lg">
+        <HorizontalGroup class="mt-base">
             <template #title>
                Status
             </template>
 
-            <Flex :responsive="false" class="items-center">
-                <Checkbox v-model:checked="form.active" id="active"/>
-                <Label for="active" class="mb-0!">Active</Label>
-            </Flex>
+            <Label wraps-control>
+                <Checkbox v-model:checked="form.active"/>
+                Active
+            </Label>
 
             <template #footer>
                 <Error :message="errors.active"/>
             </template>
         </HorizontalGroup>
 
-        <PrimaryButton @click="save" class="mt-lg">Save</PrimaryButton>
+        <PrimaryButton @click="save" class="mt-base">Save</PrimaryButton>
     </Panel>
 </template>

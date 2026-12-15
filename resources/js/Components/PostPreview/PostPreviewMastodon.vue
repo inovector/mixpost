@@ -37,25 +37,25 @@ const mainContent = computed(()=> {
 });
 </script>
 <template>
-    <Panel class="relative">
+    <Panel minified class="relative text-sm">
         <div class="flex items-start justify-between">
            <div class="flex items-center">
-               <div class="mr-sm">
-                <span class="inline-flex justify-center items-center shrink-0 w-10 h-10 rounded-full">
+               <div class="mr-s">
+                <span class="inline-flex justify-center items-center shrink-0 w-9 h-9 rounded-full">
                     <img :src="image"
-                         class="object-cover w-full h-full rounded-sm" alt=""/>
+                         class="object-cover w-full h-full rounded-default" alt=""/>
                 </span>
                </div>
                <div>
                    <div class="font-medium mr-xs">{{ name }}</div>
-                   <div class="text-gray-400">@{{ username }}</div>
+                   <div class="text-fg-neutral-secondary">@{{ username }}</div>
                </div>
            </div>
             <div class="flex items-center">
                 <span class="mr-xs">
                     <img :src="GlobeImg" alt="Globe" class="w-4 h-4"/>
                 </span>
-                <span class="text-gray-400 text-sm">19h</span>
+                <span class="text-fg-neutral-secondary text-sm">19h</span>
             </div>
         </div>
 
@@ -65,7 +65,7 @@ const mainContent = computed(()=> {
 
             <Gallery :media="mainContent.media"/>
 
-            <div class="mt-5 flex items-center justify-between">
+            <div class="mt-s flex items-center justify-between">
                 <div class="flex items-center">
                     <img :src="ReplyImg" alt="Reply" class="w-5 h-5"/>
                 </div>

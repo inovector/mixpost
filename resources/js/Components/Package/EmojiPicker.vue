@@ -1,7 +1,8 @@
 <script setup>
 import {defineAsyncComponent} from "vue";
 import Dropdown from "@/Components/Dropdown/Dropdown.vue"
-import EmojiIcon from "@/Icons/Emoji.vue"
+import FaceSmileMini from "@/Icons/FaceSmileMini.vue"
+import GhostButton from "@/Components/Button/GhostButton.vue"
 import EmojiPreloader from "../Util/EmojiPreloader.vue";
 
 const EmojiMart = defineAsyncComponent({
@@ -27,20 +28,21 @@ const select = (emoji) => {
 }
 </script>
 <template>
-    <Dropdown placement="bottom-start"
-              :closeable-on-content="closeOnSelect"
-              width-classes="w-auto"
-              @close="$emit('close')">
-        <template #trigger>
-            <div class="flex">
-                <button type="button" v-tooltip="tooltip"
-                        class="hover:text-orange-500 transition-colors ease-in-out duration-200 outline-hidden text-stone-800">
-                    <EmojiIcon/>
-                </button>
-            </div>
+  <Dropdown
+    placement="bottom-start"
+    :closeable-on-content="closeOnSelect"
+    width-classes="w-auto"
+    @close="$emit('close')"
+  >
+    <template #trigger>
+      <GhostButton v-tooltip="tooltip" size="xs">
+        <template #icon>
+          <FaceSmileMini />
         </template>
-        <template #content>
-            <EmojiMart @select="select"/>
-        </template>
-    </Dropdown>
+      </GhostButton>
+    </template>
+    <template #content>
+      <EmojiMart @select="select" />
+    </template>
+  </Dropdown>
 </template>

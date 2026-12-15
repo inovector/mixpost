@@ -1,26 +1,41 @@
 <script setup>
-import {computed} from "vue";
+import { computed } from 'vue'
 
 const props = defineProps({
-    variant: {
-        type: String,
-        default: 'neutral'
-    },
+  variant: {
+    type: String,
+    default: 'neutral'
+  },
+  size: {
+    type: String,
+    default: 'md'
+  }
 })
 
-const classes = computed(() => {
-    return {
-        'neutral': 'bg-gray-100 text-gray-800',
-        'dark': 'bg-gray-800 text-gray-100',
-        'info': 'bg-cyan-100 text-cyan-800',
-        'success': 'bg-lime-100 text-lime-600',
-        'warning': 'bg-orange-100 text-orange-600',
-        'error': 'bg-red-100 text-red-600',
-    }[props.variant]
-});
+const sizes = {
+  sm: 'px-xxs text-xs',
+  md: 'px-xs text-sm'
+}
+
+const variantClasses = computed(() => {
+  return {
+    neutral: 'bg-container-neutral-strong text-fg-neutral-primary',
+    light: 'bg-surface text-fg-neutral-primary',
+    dark: 'bg-container-inverted text-fg-inverted',
+    info: 'bg-container-info text-fg-info',
+    success: 'bg-container-success text-fg-success',
+    warning: 'bg-container-warning text-fg-warning',
+    error: 'bg-container-error text-fg-error'
+  }[props.variant]
+})
+
+const sizeClasses = computed(() => sizes[props.size] || sizes.md)
 </script>
 <template>
-    <span :class="classes" class="px-2 inline-flex items-center rounded-md">
-        <slot/>
-    </span>
+  <span
+    :class="[variantClasses, sizeClasses]"
+    class="inline-flex items-center gap-xs rounded-default"
+  >
+    <slot />
+  </span>
 </template>

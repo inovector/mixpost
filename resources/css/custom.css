@@ -6,56 +6,70 @@
   width: calc(100% - 240px);
 }
 
-@utility calendar-month-height {
-  height: calc(100vh - 139px);
-}
-
-@utility calendar-week-height-sm {
-  height: calc(100vh - 181px);
-}
-
-@utility calendar-week-height-md {
-  height: calc(100vh - 131px);
-}
-
-@utility calendar-week-height {
-  height: calc(100vh - 90px);
+/* The main sidebar and the navbar share the theme's navigation background. It may be a
+   gradient, so it is pinned to the viewport: both surfaces show slices of the same fill
+   and it runs on unbroken across the corner where they meet. */
+@utility surface-navigation {
+  background: var(--theme-navigation, #ffffff) fixed;
 }
 
 @utility form-field {
-  @apply max-w-(--container-xl);
+  @apply max-w-(--container-3xl);
 }
 
 @utility link {
-  @apply text-blue-500 hover:text-blue-400 transition-colors ease-in-out duration-200;
+  @apply text-link hover:text-link-hover transition-colors ease-in-out duration-200;
 }
 
 @utility link-lighter {
-  @apply text-blue-300 hover:text-blue-200 transition-colors ease-in-out duration-200;
+  @apply text-link-light hover:text-link transition-colors ease-in-out duration-200;
+}
+
+@utility link-primary {
+  @apply font-medium text-primary-500 hover:text-primary-700;
+}
+
+/* The underline for inline links: dotted and set below the baseline, so the rule
+   reads as an affordance rather than as part of the text. */
+@utility link-underline {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  text-decoration-thickness: 2px;
+  text-decoration-style: dotted;
+}
+
+@utility destructive {
+  @apply text-fg-danger hover:text-fg-danger-hover transition-colors ease-in-out duration-200;
+}
+
+/* The theme radius stops at a quarter of the shorter side, or a small shape stops reading as
+   itself — 16px on a ~24px chip is a pill. */
+@utility rounded-chip {
+  border-radius: min(var(--radius-default), 6px);
 }
 
 @utility row-px {
-  @apply px-3 sm:px-6 lg:px-8;
+  @apply px-base;
 }
 
 @utility row-py {
-  @apply py-3 sm:py-6 lg:py-8;
+  @apply py-base;
 }
 
 @utility row-mb {
-  @apply mb-3 sm:mb-6 lg:mb-8;
+  @apply mb-base;
 }
 
 @utility row-pb {
-  @apply pb-3 sm:pb-6 lg:pb-8;
+  @apply pb-base;
 }
 
 @utility row-mt {
-  @apply mt-3 sm:mt-6 lg:mb-8;
+  @apply mt-base;
 }
 
 @utility row-pt {
-  @apply pt-3 sm:pt-6 lg:pt-8;
+  @apply pt-base;
 }
 
 @utility m-container {
@@ -64,6 +78,18 @@
 
 @utility s-container {
   @apply max-w-(--container-3xl);
+}
+
+/* The theme radius capped at a quarter of the shorter side: half of every side stays straight, so
+   a round theme never turns the shape into a circle or a pill. The percentage resolves per axis,
+   so it only suits a real square; a rectangle would get elliptical corners. */
+@utility rounded-square {
+  border-radius: min(var(--radius-default), 25%);
+}
+
+/* The same cap for a short rectangle about 24px tall, such as a tag, in pixels. */
+@utility rounded-chip {
+  border-radius: min(var(--radius-default), 6px);
 }
 
 @utility mixpost-scroll-style {
@@ -77,18 +103,175 @@
   }
 
   &::-webkit-scrollbar-track {
-    @apply bg-gray-50 rounded-sm;
+    @apply bg-container-neutral rounded-default;
   }
 
   &::-webkit-scrollbar-thumb {
-    @apply bg-gray-300 rounded-md border-4 border-solid border-white transition-colors ease-in-out duration-200;
+    @apply bg-pale-neutral rounded-default border-4 border-solid border-surface transition-colors ease-in-out duration-200;
   }
 
   &::-webkit-scrollbar-thumb:hover {
-    @apply bg-gray-400;
+    @apply bg-fg-neutral-tertiary;
   }
 }
 
+@utility mask-fade-b {
+  -webkit-mask-image: linear-gradient(to bottom, black, transparent);
+  mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+/* Diagonal hatching for time that has already passed. A gradient rather than an image, so the
+   stripe follows the border token into the dark appearance. The tile is whole pixels wide, so
+   every stripe lands on the same sub-pixel offset and they all come out equally thick. */
+@utility bg-hatched {
+  background-image: linear-gradient(
+    135deg,
+    transparent 37.5%,
+    var(--color-border) 37.5% 45.833%,
+    transparent 45.833% 87.5%,
+    var(--color-border) 87.5% 95.833%,
+    transparent 95.833%
+  );
+  background-size: 6px 6px;
+}
+
+/* The reveal for controls that only matter once you are on the row or tile they belong to.
+   Focus counts as being there, so a keyboard reaches them; a touch screen never hovers, so
+   there they stay put rather than becoming unreachable. */
 @utility group-visible {
-  @apply opacity-0 group-hover:opacity-100 transition-opacity ease-in-out duration-200;
+  @apply opacity-0 transition-opacity ease-in-out duration-200;
+
+  .group:hover &,
+  .group:focus-within & {
+    @apply opacity-100;
+  }
+
+  @media (hover: none) {
+    @apply opacity-100;
+  }
+}
+
+@utility scroll-fade-t {
+  --scroll-fade-size: calc(var(--scroll-progress, 0) * 2.5rem);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0) 0px,
+    rgb(0 0 0 / 0.1) calc(var(--scroll-fade-size) * 0.25),
+    rgb(0 0 0 / 0.4) calc(var(--scroll-fade-size) * 0.5),
+    rgb(0 0 0 / 0.8) calc(var(--scroll-fade-size) * 0.78),
+    rgb(0 0 0 / 1) var(--scroll-fade-size)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0) 0px,
+    rgb(0 0 0 / 0.1) calc(var(--scroll-fade-size) * 0.25),
+    rgb(0 0 0 / 0.4) calc(var(--scroll-fade-size) * 0.5),
+    rgb(0 0 0 / 0.8) calc(var(--scroll-fade-size) * 0.78),
+    rgb(0 0 0 / 1) var(--scroll-fade-size)
+  );
+}
+
+@utility scroll-blur-fade-b {
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: var(--scroll-progress, 0);
+  }
+
+  &::before {
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 1) 0%,
+      rgb(0 0 0 / 0.9) 30%,
+      rgb(0 0 0 / 0.55) 55%,
+      rgb(0 0 0 / 0.2) 78%,
+      rgb(0 0 0 / 0) 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 1) 0%,
+      rgb(0 0 0 / 0.9) 30%,
+      rgb(0 0 0 / 0.55) 55%,
+      rgb(0 0 0 / 0.2) 78%,
+      rgb(0 0 0 / 0) 100%
+    );
+  }
+
+  &::after {
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 1) 0%,
+      rgb(0 0 0 / 0.7) 20%,
+      rgb(0 0 0 / 0.3) 38%,
+      rgb(0 0 0 / 0) 58%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 1) 0%,
+      rgb(0 0 0 / 0.7) 20%,
+      rgb(0 0 0 / 0.3) 38%,
+      rgb(0 0 0 / 0) 58%
+    );
+  }
+}
+
+/* highlight.js only loads its light GitHub palette (webhook payloads); the dark appearance swaps
+   in GitHub's dark one. */
+[data-appearance='dark'] .hljs {
+  color: #e6edf3;
+  background: transparent;
+}
+
+[data-appearance='dark']
+  :is(
+    .hljs-doctag,
+    .hljs-keyword,
+    .hljs-template-tag,
+    .hljs-template-variable,
+    .hljs-type,
+    .hljs-variable.language_
+  ) {
+  color: #ff7b72;
+}
+
+[data-appearance='dark'] :is(.hljs-title, .hljs-title.class_, .hljs-title.function_) {
+  color: #d2a8ff;
+}
+
+[data-appearance='dark']
+  :is(
+    .hljs-attr,
+    .hljs-attribute,
+    .hljs-literal,
+    .hljs-meta,
+    .hljs-number,
+    .hljs-operator,
+    .hljs-variable,
+    .hljs-selector-attr,
+    .hljs-selector-class,
+    .hljs-selector-id
+  ) {
+  color: #79c0ff;
+}
+
+[data-appearance='dark'] :is(.hljs-regexp, .hljs-string) {
+  color: #a5d6ff;
+}
+
+[data-appearance='dark'] :is(.hljs-built_in, .hljs-symbol) {
+  color: #ffa657;
+}
+
+[data-appearance='dark'] :is(.hljs-comment, .hljs-code, .hljs-formula) {
+  color: #8b949e;
+}
+
+[data-appearance='dark'] :is(.hljs-name, .hljs-quote, .hljs-selector-tag, .hljs-selector-pseudo) {
+  color: #7ee787;
 }

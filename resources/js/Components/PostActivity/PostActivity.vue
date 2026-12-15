@@ -8,8 +8,8 @@ import Flex from "../Layout/Flex.vue";
 <template>
     <div class="flex flex-col h-full relative">
         <div
-            class="flex flex-col h-full overflow-y-scroll mixpost-scroll-style row-px row-pt pr-1 sm:pr-4! lg:pr-6! pb-md blur-xs">
-            <ul class="space-y-md">
+            class="flex flex-col h-full overflow-hidden p-m pl-0 blur-xs">
+            <ul class="flex flex-col gap-base">
                 <li>
                     <TypeLayout>
                         <template #default>
@@ -32,7 +32,7 @@ import Flex from "../Layout/Flex.vue";
                 </li>
                 <li>
                     <ItemCommentType name="Frank" created_at="Dec 1, 15:25">
-                        <span class="text-indigo-500">@Aaron</span>, could you please enhance the engagement level of
+                        <span class="text-primary-500">@Aaron</span>, could you please enhance the engagement level of
                         this post? Thank you!
                     </ItemCommentType>
                 </li>
@@ -52,7 +52,7 @@ import Flex from "../Layout/Flex.vue";
         <NewComment/>
 
         <div class="absolute w-full h-full">
-            <Flex class="items-center h-full w-full row-px">
+            <Flex class="items-center h-full w-full pr-m">
                 <UnlockButton/>
             </Flex>
         </div>

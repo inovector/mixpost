@@ -1,41 +1,46 @@
 <script setup>
-import {computed} from "vue";
+import { computed } from 'vue'
+import StatusDot from '@/Components/DataDisplay/StatusDot.vue'
 
 const props = defineProps({
-    value: {
-        type: String,
-        required: true
-    },
-    showName: {
-        type: Boolean,
-        required: false,
-        default: true
-    }
+  value: {
+    type: String,
+    required: true
+  },
+  showName: {
+    type: Boolean,
+    required: false,
+    default: true
+  }
 })
 
-const classNames = computed(() => {
-    return {
-        'DRAFT': 'bg-gray-500',
-        'PUBLISHED': 'bg-lime-500',
-        'PUBLISHING': 'bg-violet-500',
-        'SCHEDULED': 'bg-cyan-500',
-        'FAILED': 'bg-red-500',
-    }[props.value]
+const variant = computed(() => {
+  return (
+    {
+      DRAFT: 'neutral',
+      PUBLISHED: 'success',
+      PUBLISHING: 'progress',
+      SCHEDULED: 'info',
+      FAILED: 'error'
+    }[props.value] || 'neutral'
+  )
 })
 
-const name = computed(() => {
-    return {
-        'DRAFT': 'Draft',
-        'PUBLISHED': 'Published',
-        'PUBLISHING': 'Publishing',
-        'SCHEDULED': 'Scheduled',
-        'FAILED': 'Failed',
-    }[props.value]
+const label = computed(() => {
+  return (
+    {
+      DRAFT: 'Draft',
+      PUBLISHED: 'Published',
+      PUBLISHING: 'Publishing',
+      SCHEDULED: 'Scheduled',
+      FAILED: 'Failed'
+    }[props.value] || ''
+  )
 })
 </script>
 <template>
-    <div class="flex items-center">
-        <div :class="[classNames]" v-tooltip="`${showName ? '' : name}`" class="w-4 h-4 rounded-full"></div>
-        <div v-if="showName" class="ml-xs">{{ name }}</div>
-    </div>
+  <div class="flex items-center">
+    <StatusDot v-tooltip="showName ? '' : label" :variant="variant" />
+    <div v-if="showName" class="text-sm font-medium ml-xs">{{ label }}</div>
+  </div>
 </template>

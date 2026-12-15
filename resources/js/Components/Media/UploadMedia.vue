@@ -6,7 +6,9 @@ import Masonry from "@/Components/Layout/Masonry.vue";
 import MediaFile from "@/Components/Media/MediaFile.vue";
 import MediaSelectable from "@/Components/Media/MediaSelectable.vue";
 import Preloader from "@/Components/Util/Preloader.vue"
-import PhotoIcon from "@/Icons/Photo.vue"
+import ArrowUpTrayIcon from "@/Icons/ArrowUpTray.vue"
+import ArrowUpTrayMiniIcon from "@/Icons/ArrowUpTrayMini.vue"
+import SecondaryButton from "@/Components/Button/SecondaryButton.vue"
 
 const props = defineProps({
     maxSelection: {
@@ -161,30 +163,46 @@ const completedJobs = computed(() => {
     return completed.value.filter(() => true).reverse();
 });
 
-const selected = ref([]);
 </script>
 <template>
     <div @dragenter.prevent="dragEnter = !isLoading"
          @drop.prevent="onDrop"
          @dragover.prevent
-         :class="{'border-gray-700 bg-white': !dragEnter, 'border-cyan-500 bg-cyan-50': dragEnter}"
-         class="relative w-full flex items-center justify-center rounded-lg p-10 border-2 border-dashed transition-colors ease-in-out duration-200">
-        <div class="relative flex flex-col justify-center">
-            <div v-if="dragEnter"
-                 @dragleave.prevent="dragEnter = false"
-                 @dragover.prevent
-                 class="w-full h-full absolute"></div>
-            <PhotoIcon :class="{'text-stone-700': !dragEnter, 'text-cyan-500': dragEnter}"
-                       class="w-16! h-16! mx-auto mb-xs transition-colors ease-in-out duration-200"/>
-            <div class="text-center mb-1">Drag & drop files here, or
-                <label for="browse"
-                       class="cursor-pointer text-indigo-500 hover:text-indigo-700 active:text-indigo-700 focus:outline-hidden focus:text-indigo-700 transition-colors ease-in-out duration-200">
+         :class="dragEnter ? 'border-primary-500 bg-primary-50' : 'border-border-medium-neutral bg-surface'"
+         class="relative w-full flex flex-col items-stretch gap-s sm:flex-row sm:items-center rounded-default p-m border transition-colors ease-in-out duration-200">
+        <div v-if="dragEnter"
+             @dragleave.prevent="dragEnter = false"
+             @dragover.prevent
+             class="absolute inset-0 z-10"></div>
+
+        <!-- A phone has nothing to drag from, so the field there is a plain button to pick files. -->
+        <div class="sm:hidden flex flex-col items-center gap-xs text-center">
+            <SecondaryButton class="w-full justify-center" @click="input.click()">
+                <template #icon>
+                    <ArrowUpTrayMiniIcon/>
+                </template>
+                Upload files
+            </SecondaryButton>
+
+            <span class="text-sm text-fg-neutral-secondary">{{ mimeTypes.join(', ') }}</span>
+        </div>
+
+        <div class="hidden sm:flex items-center gap-s min-w-0">
+            <div class="flex">
+                <ArrowUpTrayIcon class="shrink-0" :class="dragEnter ? 'text-primary-500' : 'text-fg-neutral-secondary'"/>
+            </div>
+            <div class="min-w-0">
+                <span>{{ dragEnter ? 'Drop files to upload' : 'Drag & drop files here, or' }}</span>
+                <label v-if="!dragEnter"
+                       for="browse"
+                       class="ml-xs cursor-pointer text-primary-500 hover:text-primary-700 active:text-primary-700 focus:outline-hidden focus:text-primary-700 transition-colors ease-in-out duration-200">
                     Browse
                 </label>
+                <span class="block text-sm text-fg-neutral-secondary">{{ mimeTypes.join(', ') }}</span>
             </div>
-            <div class="text-sm text-gray-400 text-center">{{ mimeTypes.join(', ') }}</div>
         </div>
-        <Preloader v-if="isLoading" size="xl" class="rounded-lg"/>
+
+        <Preloader v-if="isLoading" size="lg" :rounded="true"/>
     </div>
 
     <input
@@ -197,10 +215,10 @@ const selected = ref([]);
         @change="onBrowse"
     />
 
-    <div v-if="completedJobs.length" class="mt-lg">
+    <div v-if="completedJobs.length" class="mt-base">
         <Masonry :items="completedJobs" :columns="columns">
             <template #default="{item}">
-                <MediaSelectable :active="isSelected(item.media)" @click="toggleSelect(item.media)">
+                <MediaSelectable :active="isSelected(item.media)" :has-selection="props.selected.length > 0" @click="toggleSelect(item.media)">
                     <MediaFile :media="item.media"/>
                 </MediaSelectable>
             </template>
