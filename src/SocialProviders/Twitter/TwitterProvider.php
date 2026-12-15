@@ -2,9 +2,13 @@
 
 namespace Inovector\Mixpost\SocialProviders\Twitter;
 
-use Abraham\TwitterOAuth\TwitterOAuth;
+use Carbon\FactoryImmutable;
+use GuzzleHttp\Client;
+use GuzzleHttp\Psr7\HttpFactory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Inovector\Mixpost\Abstracts\SocialProvider;
+use Inovector\Mixpost\Concerns\OAuth\RefreshesAccessToken;
 use Inovector\Mixpost\Http\Resources\AccountResource;
 use Inovector\Mixpost\Services\TwitterService;
 use Inovector\Mixpost\SocialProviders\Twitter\Concerns\ManagesOAuth;
@@ -12,27 +16,44 @@ use Inovector\Mixpost\SocialProviders\Twitter\Concerns\ManagesRateLimit;
 use Inovector\Mixpost\SocialProviders\Twitter\Concerns\ManagesResources;
 use Inovector\Mixpost\Support\SocialProviderPostConfigs;
 use Inovector\Mixpost\Util;
+use Inovector\XOAuth\ClientOptions;
+use Inovector\XOAuth\XOAuth;
 
 class TwitterProvider extends SocialProvider
 {
     use ManagesOAuth;
     use ManagesRateLimit;
     use ManagesResources;
+    use RefreshesAccessToken;
 
-    public array $callbackResponseKeys = ['oauth_token', 'oauth_verifier'];
+    public array $callbackResponseKeys = ['code'];
 
-    protected string $apiVersion = '2';
+    protected XOAuth $client;
 
-    public TwitterOAuth $connection;
-
-    // Overwrite __construct to use Twitter SDK
     public function __construct(Request $request, string $clientId, string $clientSecret, string $redirectUrl, array $values = [])
     {
-        $this->connection = new TwitterOAuth($clientId, $clientSecret);
-        $this->connection->setApiVersion($this->apiVersion);
-        $this->connection->setTimeouts(10, 60);
+        $factory = new HttpFactory;
+
+        // Built on Laravel's handler stack so Http::fake() and request recording reach the X calls.
+        $this->client = new XOAuth(
+            clientId: $clientId ?: null,
+            clientSecret: $clientSecret ?: null,
+            options: new ClientOptions(throwOnError: false, clock: FactoryImmutable::getDefaultInstance()),
+            httpClient: new Client([
+                'handler' => Http::buildHandlerStack(),
+                'connect_timeout' => 10,
+                'timeout' => 60,
+            ]),
+            requestFactory: $factory,
+            streamFactory: $factory,
+        );
 
         parent::__construct($request, $clientId, $clientSecret, $redirectUrl, $values);
+    }
+
+    protected function api(): XOAuth
+    {
+        return $this->client->withToken($this->getAccessToken()['access_token']);
     }
 
     public static function name(): string

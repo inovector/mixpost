@@ -25,7 +25,7 @@
         "guzzlehttp/guzzle": "^7.10",
         "illuminate/contracts": "^12.0|^13.0",
         "inertiajs/inertia-laravel": "^2.0",
-        "inovector/twitteroauth": "^7.0",
+        "inovector/xoauth": "^0.2",
         "intervention/image": "^4.4",
         "laravel/horizon": "^5.52",
         "php-ffmpeg/php-ffmpeg": "^1.5",

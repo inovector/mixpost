@@ -140,6 +140,12 @@ class Account extends Model
         }
     }
 
+    public function updateAccessToken(array $data): void
+    {
+        $this->access_token = $data;
+        $this->save();
+    }
+
     public function setAuthorized(): void
     {
         $this->authorized = true;

@@ -9,6 +9,7 @@ use Inovector\Mixpost\Commands\ClearServicesCache;
 use Inovector\Mixpost\Commands\ClearSettingsCache;
 use Inovector\Mixpost\Commands\CreateMastodonApp;
 use Inovector\Mixpost\Commands\DeleteOldData;
+use Inovector\Mixpost\Commands\ExchangeXTokensCommand;
 use Inovector\Mixpost\Commands\ImportAccountAudience;
 use Inovector\Mixpost\Commands\ImportAccountData;
 use Inovector\Mixpost\Commands\ProcessMetrics;
@@ -42,6 +43,7 @@ class MixpostServiceProvider extends PackageServiceProvider
                 'create_mixpost_tables',
             ])
             ->hasCommands([
+                ExchangeXTokensCommand::class,
                 PublishAssetsCommand::class,
                 CreateMastodonApp::class,
                 ClearSettingsCache::class,
