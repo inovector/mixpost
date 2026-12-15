@@ -9,6 +9,8 @@ use Inertia\Response;
 use Inovector\Mixpost\Enums\ServiceGroup;
 use Inovector\Mixpost\Facades\ServiceManager;
 use Inovector\Mixpost\Http\Requests\DeleteMedia;
+use Inovector\Mixpost\Http\Requests\UpdateMedia;
+use Inovector\Mixpost\Http\Resources\MediaResource;
 
 class MediaController extends Controller
 {
@@ -19,6 +21,11 @@ class MediaController extends Controller
                 ServiceManager::services()->group(ServiceGroup::MEDIA)->getNames()
             ),
         ]);
+    }
+
+    public function update(UpdateMedia $updateMedia): MediaResource
+    {
+        return new MediaResource($updateMedia->handle());
     }
 
     public function destroy(DeleteMedia $deleteMediaFiles): HttpResponse

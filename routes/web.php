@@ -85,6 +85,7 @@ Route::middleware([
             Route::get('fetch/gifs', MediaFetchGifsController::class)->name('fetchGifs');
             Route::post('download', MediaDownloadExternalController::class)->name('download');
             Route::post('upload', MediaUploadFileController::class)->name('upload');
+            Route::put('{media}', [MediaController::class, 'update'])->name('update');
         });
 
         Route::prefix('tags')->name('tags.')->group(function () {

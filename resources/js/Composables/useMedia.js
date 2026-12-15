@@ -120,8 +120,14 @@ const useMedia = (routeName = 'mixpost.media.fetchUploads', routeParams = {}, op
         items.value = [media, ...items.value.filter((item) => item.id !== media.id)];
     }
 
+    const updateItem = (media) => {
+        items.value = items.value.map((item) => item.id === media.id ? {...item, ...media} : item);
+        selected.value = selected.value.map((item) => item.id === media.id ? {...item, ...media} : item);
+    }
+
     const removeItems = (ids) => {
         items.value = items.value.filter((item) => !ids.includes(item.id));
+        selected.value = selected.value.filter((item) => !ids.includes(item.id));
     }
 
     const deletePermanently = (items, callback) => {
@@ -181,6 +187,7 @@ const useMedia = (routeName = 'mixpost.media.fetchUploads', routeParams = {}, op
         selected,
         downloadExternal,
         deletePermanently,
+        updateItem,
         removeItems,
         prependItem,
         refresh,

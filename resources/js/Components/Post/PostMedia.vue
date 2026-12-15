@@ -2,21 +2,14 @@
 import { ref } from 'vue'
 import Draggable from 'vuedraggable'
 import usePost from '@/Composables/usePost'
-import DialogModal from '@/Components/Modal/DialogModal.vue'
+import MediaPreview from '@/Components/Media/MediaPreview.vue'
 import AddMedia from '@/Components/Media/AddMedia.vue'
 import Badge from '@/Components/DataDisplay/Badge.vue'
 import PureButton from '@/Components/Button/PureButton.vue'
-import TertiaryButton from '@/Components/Button/TertiaryButton.vue'
-import DangerButton from '@/Components/Button/DangerButton.vue'
 import VideoSolidIcon from '@/Icons/VideoSolid.vue'
 import XMarkMini from '@/Icons/XMarkMini.vue'
 import PlusMini from '@/Icons/PlusMini.vue'
-import TrashMini from '@/Icons/TrashMini.vue'
-
-// One chip for every control that sits on top of an image, so none of them depend on what is
-// underneath to stay readable.
-const OVERLAY_CHIP =
-  'w-6 h-6 !flex items-center justify-center rounded-default bg-black/60 hover:bg-black/80'
+import { OVERLAY_CHIP } from '@/Constants/MediaOverlay'
 
 const props = defineProps({
   media: {
@@ -29,20 +22,9 @@ const emit = defineEmits(['insert'])
 
 const { editAllowed } = usePost()
 
-const showView = ref(false)
-const openedItem = ref({})
+const previewIndex = ref(null)
 
 const isGif = item => item.mime_type === 'image/gif'
-
-const open = item => {
-  openedItem.value = item
-  showView.value = true
-}
-
-const close = () => {
-  showView.value = false
-  openedItem.value = {}
-}
 
 const remove = id => {
   const index = props.media.findIndex(item => item.id === id)
@@ -50,8 +32,6 @@ const remove = id => {
   if (index > -1) {
     props.media.splice(index, 1)
   }
-
-  close()
 }
 </script>
 <template>
@@ -67,7 +47,7 @@ const remove = id => {
     item-key="id"
     class="mt-xs flex flex-wrap gap-xs"
   >
-    <template #item="{ element }">
+    <template #item="{ element, index }">
       <div class="group relative shrink-0 size-18.5">
         <img
           :src="element.thumb_url"
@@ -95,7 +75,7 @@ const remove = id => {
           <PureButton
             aria-label="Preview"
             class="grow cursor-pointer rounded-square!"
-            @click="open(element)"
+            @click="previewIndex = index"
           />
         </div>
 
@@ -127,28 +107,10 @@ const remove = id => {
     </template>
   </Draggable>
 
-  <DialogModal :show="showView" @close="close">
-    <template #header>View Media</template>
-
-    <template #body>
-      <figcaption class="mb-xs text-sm text-fg-neutral-secondary">{{ openedItem.name }}</figcaption>
-
-      <video v-if="openedItem.is_video" class="w-auto h-full rounded-default" controls>
-        <source :src="openedItem.url" :type="openedItem.mime_type" />
-        Your browser does not support the video tag.
-      </video>
-
-      <img v-else :src="openedItem.url" alt="Image" class="rounded-default" />
-    </template>
-
-    <template #footer>
-      <TertiaryButton @click="close">Close</TertiaryButton>
-      <DangerButton v-if="editAllowed" size="md" @click="remove(openedItem.id)">
-        <template #icon>
-          <TrashMini />
-        </template>
-        Remove
-      </DangerButton>
-    </template>
-  </DialogModal>
+  <MediaPreview
+    :show="previewIndex !== null"
+    :items="media"
+    :start-index="previewIndex ?? 0"
+    @close="previewIndex = null"
+  />
 </template>

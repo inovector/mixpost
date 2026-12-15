@@ -137,6 +137,7 @@ const closePreview = () => {
             :img-width-full="false"
             :img-square="true"
             :show-caption="false"
+            :zoomable="false"
           />
         </div>
 

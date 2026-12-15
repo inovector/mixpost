@@ -82,6 +82,7 @@ const {
   toggleSelect,
   deselectAll,
   prependItem,
+  updateItem,
   removeItems,
   isSelected,
   createObserver
@@ -140,7 +141,12 @@ defineExpose({ selected, deselectAll, removeItems })
               :has-selection="selected.length > 0"
               @click="toggleSelect(item)"
             >
-              <MediaFile :media="item" />
+              <MediaFile
+                :media="item"
+                show-menu
+                @update="updateItem"
+                @remove="removeItems([item.id])"
+              />
             </MediaSelectable>
           </template>
         </Masonry>
