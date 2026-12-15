@@ -20,7 +20,7 @@ import RefreshIcon from '@/Icons/ArrowPathMini.vue'
 import TrashIcon from '@/Icons/TrashMini.vue'
 import PlusIcon from '@/Icons/PlusMini.vue'
 
-const title = 'Social Accounts'
+const title = 'Accounts'
 
 const { notify } = useNotifications()
 

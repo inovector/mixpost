@@ -73,7 +73,7 @@ import ShareIcon from '@/Icons/Share.vue'
           <template #icon>
             <ShareIcon />
           </template>
-          Social Accounts
+          Accounts
         </MenuItem>
       </MenuGroupBody>
     </div>
