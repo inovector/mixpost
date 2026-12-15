@@ -9,6 +9,9 @@ import Tab from '@/Components/Navigation/Tab.vue'
 import MediaUploads from '@/Components/Media/MediaUploads.vue'
 import MediaStock from '@/Components/Media/MediaStock.vue'
 import MediaGifs from '@/Components/Media/MediaGifs.vue'
+import MediaFolderSidebar from '@/Components/Media/MediaFolderSidebar.vue'
+import SidebarToggleBar from '@/Components/Sidebar/SidebarToggleBar.vue'
+import FolderIcon from '@/Icons/FolderMini.vue'
 import SelectableBar from '@/Components/DataDisplay/SelectableBar.vue'
 import PureDangerButton from '@/Components/Button/PureDangerButton.vue'
 import DangerButton from '@/Components/Button/DangerButton.vue'
@@ -30,6 +33,21 @@ const sourceProperties = ref()
 
 const source = computed(() => {
   return sources[activeTab.value]
+})
+
+const isLibrary = computed(() => sources.uploads === source.value)
+
+const isFolderSidebarOpen = ref(false)
+
+const sourceParams = computed(() => {
+  if (!isLibrary.value) {
+    return {}
+  }
+
+  return {
+    stickyOffset: 'nav',
+    mobileToolbarTarget: '#mediaLibraryMobileToolbar'
+  }
 })
 
 const selectedItems = computed(() => {
@@ -104,29 +122,53 @@ const deleteSelectedItems = () => {
       </div>
     </div>
 
-    <div class="flex-1 min-w-0 flex flex-col p-base">
-      <component :is="source" ref="sourceProperties" :columns="5" />
-
-      <SelectableBar :count="selectedItems.length" @close="deselectAll()">
-        <TertiaryButton
-          :is-loading="isDownloading"
-          :disabled="isDownloading"
-          class="mr-s"
-          size="xs"
-          @click="use"
-        >
-          <template #icon>
-            <PlusIcon />
-          </template>
-          New post
-        </TertiaryButton>
-
-        <template v-if="activeTab === 'uploads'">
-          <PureDangerButton v-tooltip="'Delete'" @click="confirmationDeletion = true">
-            <TrashIcon />
-          </PureDangerButton>
+    <div class="grow flex flex-col md:flex-row w-full mx-auto">
+      <SidebarToggleBar v-if="isLibrary" v-model="isFolderSidebarOpen" label="Home">
+        <template #icon>
+          <FolderIcon />
         </template>
-      </SelectableBar>
+
+        <div id="mediaLibraryMobileToolbar" class="w-full" />
+      </SidebarToggleBar>
+
+      <div
+        v-if="isLibrary"
+        class="shrink-0 md:block md:w-secondary-sidebar bg-canvas border-b md:border-b-0 md:border-r border-border"
+        :class="{ hidden: !isFolderSidebarOpen }"
+      >
+        <div
+          class="md:sticky md:top-nav flex flex-col gap-xs max-h-[60vh] md:max-h-[calc(100vh-var(--spacing-nav)*2)] py-xs"
+        >
+          <nav class="mt-xs flex flex-col gap-m min-h-0 overflow-y-auto px-base">
+            <MediaFolderSidebar />
+          </nav>
+        </div>
+      </div>
+
+      <div class="flex-1 min-w-0 flex flex-col p-base">
+        <component :is="source" v-bind="sourceParams" ref="sourceProperties" :columns="5" />
+
+        <SelectableBar :count="selectedItems.length" @close="deselectAll()">
+          <TertiaryButton
+            :is-loading="isDownloading"
+            :disabled="isDownloading"
+            class="mr-s"
+            size="xs"
+            @click="use"
+          >
+            <template #icon>
+              <PlusIcon />
+            </template>
+            New post
+          </TertiaryButton>
+
+          <template v-if="activeTab === 'uploads'">
+            <PureDangerButton v-tooltip="'Delete'" @click="confirmationDeletion = true">
+              <TrashIcon />
+            </PureDangerButton>
+          </template>
+        </SelectableBar>
+      </div>
     </div>
   </div>
 

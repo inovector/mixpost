@@ -1,9 +1,10 @@
 import NProgress from 'nprogress'
-import {computed, nextTick, ref, watch} from "vue";
+import {computed, nextTick, ref, unref, watch} from "vue";
 import {debounce} from "lodash";
 import useNotifications from "@/Composables/useNotifications";
 
-const useMedia = (routeName = 'mixpost.media.fetchUploads', routeParams = {}) => {
+// `filters` narrows and orders what the library lists; a ref, so a change fetches the list again.
+const useMedia = (routeName = 'mixpost.media.fetchUploads', routeParams = {}, options = {}) => {
     const {notify} = useNotifications();
 
     const activeTab = ref('uploads');
@@ -47,23 +48,34 @@ const useMedia = (routeName = 'mixpost.media.fetchUploads', routeParams = {}) =>
         return index !== -1;
     }
 
+    // Each fetch is numbered so a page that arrives after the search or filters changed is dropped
+    // instead of being mixed into the new list.
+    let lastRequest = 0;
+
     const fetchItems = (appendResult = true) => {
         if (!page.value) {
             return;
         }
 
+        const request = ++lastRequest;
+
         NProgress.start();
 
         axios.get(route(routeName, routeParams), {
             params: {
+                ...(unref(options.filters) || {}),
                 page: page.value,
                 keyword: keyword.value
             }
         }).then(function (response) {
+            if (request !== lastRequest) {
+                return;
+            }
+
             const nextLink = response.data.links.next;
 
             if (nextLink) {
-                page.value = response.data.links.next.split('?page=')[1];
+                page.value = new URL(nextLink, window.location.origin).searchParams.get('page');
             }
 
             if (!nextLink) {
@@ -103,6 +115,11 @@ const useMedia = (routeName = 'mixpost.media.fetchUploads', routeParams = {}) =>
         })
     }
 
+    // A file that has just arrived belongs at the top, whatever order the rest is in.
+    const prependItem = (media) => {
+        items.value = [media, ...items.value.filter((item) => item.id !== media.id)];
+    }
+
     const removeItems = (ids) => {
         items.value = items.value.filter((item) => !ids.includes(item.id));
     }
@@ -140,10 +157,16 @@ const useMedia = (routeName = 'mixpost.media.fetchUploads', routeParams = {}) =>
         });
     }
 
-    watch(keyword, debounce(() => {
+    const refresh = () => {
         page.value = 1;
         fetchItems(false);
-    }, 300));
+    }
+
+    watch(keyword, debounce(refresh, 300));
+
+    if (options.filters) {
+        watch(() => JSON.stringify(unref(options.filters)), refresh);
+    }
 
     return {
         activeTab,
@@ -159,6 +182,8 @@ const useMedia = (routeName = 'mixpost.media.fetchUploads', routeParams = {}) =>
         downloadExternal,
         deletePermanently,
         removeItems,
+        prependItem,
+        refresh,
         createObserver,
         toggleSelect,
         deselectAll,
