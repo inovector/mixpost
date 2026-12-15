@@ -11,6 +11,9 @@ trait ManagesConfig
     {
         $versions = FacebookService::versions();
 
-        return ServiceManager::get('facebook', 'api_version') ?? current($versions);
+        $version = ServiceManager::get('facebook', 'configuration.api_version');
+
+        // A version Meta has retired no longer answers, so fall back to the default one.
+        return in_array($version, $versions, true) ? $version : current($versions);
     }
 }
