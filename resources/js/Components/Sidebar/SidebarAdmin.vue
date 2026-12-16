@@ -9,6 +9,7 @@ import CogIcon from '@/Icons/Cog.vue'
 import InformationCircleIcon from '@/Icons/InformationCircle.vue'
 import DocumentIcon from '@/Icons/Document.vue'
 import QueueListIcon from '@/Icons/QueueList.vue'
+import ProStar from '@/Icons/ProStar.vue'
 </script>
 <template>
   <div class="group/sidebar w-full h-full flex flex-col border-r border-border">
@@ -67,6 +68,12 @@ import QueueListIcon from '@/Icons/QueueList.vue'
             <DocumentIcon />
           </template>
           Logs
+        </MenuItem>
+        <MenuItem :url="route('mixpost.upgrade')" :active="$page.component === 'Upgrade'">
+          <template #icon>
+            <ProStar class="text-primary-500" />
+          </template>
+          Upgrade to Pro
         </MenuItem>
       </MenuGroupBody>
     </div>

@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { Link } from '@inertiajs/vue3'
 import Modal from '../Modal/Modal.vue'
 import PureButton from '../Button/PureButton.vue'
 import TertiaryButton from '../Button/TertiaryButton.vue'
@@ -338,6 +339,14 @@ const cloudPoints = [
           </p>
 
           <UnlockButton :placement="placement" class="mt-0!" />
+
+          <Link
+            :href="route('mixpost.upgrade')"
+            class="-mt-xs self-center text-sm font-medium link-primary"
+            @click="close"
+          >
+            Already have a license? Upgrade this install
+          </Link>
 
           <div>
             <p class="text-xs font-medium text-fg-neutral-primary">What's included:</p>

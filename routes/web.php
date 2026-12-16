@@ -38,6 +38,7 @@ use Inovector\Mixpost\Http\Controllers\ServicesController;
 use Inovector\Mixpost\Http\Controllers\SettingsController;
 use Inovector\Mixpost\Http\Controllers\SystemLogsController;
 use Inovector\Mixpost\Http\Controllers\SystemStatusController;
+use Inovector\Mixpost\Http\Controllers\UpgradeController;
 use Inovector\Mixpost\Http\Controllers\TagsController;
 use Inovector\Mixpost\Http\Controllers\TwoFactorAuthController;
 use Inovector\Mixpost\Http\Controllers\UpdateAuthUserController;
@@ -190,6 +191,8 @@ Route::middleware($middleware)
                     ->defaults('provider', 'pixelfed')
                     ->name('recreatePixelfedService');
             });
+
+            Route::get('upgrade', UpgradeController::class)->name('upgrade');
 
             Route::prefix('system')->name('system.')->group(function () {
                 Route::get('status', SystemStatusController::class)->name('status');
