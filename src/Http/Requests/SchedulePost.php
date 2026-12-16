@@ -4,6 +4,7 @@ namespace Inovector\Mixpost\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
+use Inovector\Mixpost\Actions\PublishPost;
 use Inovector\Mixpost\Models\Post;
 
 class SchedulePost extends FormRequest
@@ -45,6 +46,11 @@ class SchedulePost extends FormRequest
     public function handle(): void
     {
         $this->post->setScheduled($this->getDateTime());
+
+        // Publishing starts right away instead of waiting for the next run of the scheduler.
+        if ($this->input('postNow')) {
+            (new PublishPost)($this->post);
+        }
     }
 
     public function getDateTime(): Carbon|\Carbon\Carbon
