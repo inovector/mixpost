@@ -11,13 +11,8 @@ import PostVersionsTab from "@/Components/Post/PostVersionsTab.vue"
 import PostMedia from "@/Components/Post/PostMedia.vue"
 import PostCharacterCount from "@/Components/Post/PostCharacterCount.vue"
 import Flex from "../Layout/Flex.vue";
-import Plus from "../../Icons/PlusCircleMini.vue";
-import Hashtag from "../../Icons/HashtagMini.vue";
-import Variable from "../../Icons/VariableMini.vue";
-import RectangleGroup from "../../Icons/RectangleStackMini.vue";
-import ProEditorButton from "../Pro/ProEditorButton.vue";
 import PostContentValidator from "./PostContentValidator.vue";
-import Sparkles from "../../Icons/SparklesMini.vue";
+import PostFacebookReelHint from "./PostFacebookReelHint.vue";
 
 const props = defineProps({
     form: {
@@ -207,22 +202,6 @@ const {insertEmoji, focusEditor} = useEditor();
                 @selected="insertEmoji({ editorId: 'postEditor', emoji: $event })"
                 @close="focusEditor({ editorId: 'postEditor' })"
               />
-
-              <ProEditorButton tooltip="Open Hashtag Manager" placement="editor_hashtags">
-                <Hashtag />
-              </ProEditorButton>
-
-              <ProEditorButton tooltip="Open Variable Manager" placement="editor_variables">
-                <Variable />
-              </ProEditorButton>
-
-              <ProEditorButton tooltip="Open Template Manager" placement="editor_templates">
-                <RectangleGroup />
-              </ProEditorButton>
-
-              <ProEditorButton tooltip="AI Assistant" placement="editor_ai">
-                <Sparkles />
-              </ProEditorButton>
             </Flex>
 
             <Flex :responsive="false">
@@ -232,10 +211,6 @@ const {insertEmoji, focusEditor} = useEditor();
                 :active-version="activeVersion"
                 :active-content="index"
               />
-
-              <ProEditorButton tooltip="Add first comment" placement="editor_first_comment">
-                <Plus />
-              </ProEditorButton>
             </Flex>
           </Flex>
         </template>
@@ -247,6 +222,8 @@ const {insertEmoji, focusEditor} = useEditor();
         :active-content="index"
         :versions="form.versions"
       />
+
+      <PostFacebookReelHint :selected-accounts="selectedAccounts" :media="item.media" />
     </template>
   </div>
 </template>

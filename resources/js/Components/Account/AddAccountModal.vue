@@ -4,6 +4,7 @@ import { router, usePage } from '@inertiajs/vue3'
 import useNotifications from '@/Composables/useNotifications'
 import DialogModal from '@/Components/Modal/DialogModal.vue'
 import ProviderIcon from '@/Components/Account/ProviderIcon.vue'
+import { PRO_NETWORKS } from '@/Constants/ProNetworks'
 import Input from '@/Components/Form/Input.vue'
 import Radio from '@/Components/Form/Radio.vue'
 import HorizontalGroup from '@/Components/Layout/HorizontalGroup.vue'
@@ -13,13 +14,6 @@ import GhostButton from '@/Components/Button/GhostButton.vue'
 import Preloader from '@/Components/Util/Preloader.vue'
 import ProLabel from '@/Components/Pro/ProLabel.vue'
 import UpgradePro from '@/Components/Pro/UpgradePro.vue'
-import InstagramIcon from '@/Icons/Instagram.vue'
-import LinkedinIcon from '@/Icons/Linkedin.vue'
-import TikTokIcon from '@/Icons/TikTok.vue'
-import YoutubeIcon from '@/Icons/Youtube.vue'
-import GBPIcon from '@/Icons/GBP.vue'
-import PinterestIcon from '@/Icons/Pinterest.vue'
-import ThreadsIcon from '@/Icons/Threads.vue'
 import mastodonLogo from '@img/servers/mastodon.png'
 import indiewebLogo from '@img/servers/indieweb.png'
 import fosstodonLogo from '@img/servers/fosstodon.png'
@@ -84,18 +78,6 @@ const catalogue = [
     entity: 'Profile',
     service: 'twitter'
   }
-]
-
-// The networks only Pro connects, most connected first. Picking one, or the Pro label, opens the
-// upgrade modal: this is where someone looks for Instagram and would otherwise find nothing.
-const proNetworks = [
-  { name: 'Instagram', icon: InstagramIcon, colorClass: 'text-instagram' },
-  { name: 'LinkedIn', icon: LinkedinIcon, colorClass: 'text-linkedin' },
-  { name: 'TikTok', icon: TikTokIcon, colorClass: 'text-fg-neutral-primary' },
-  { name: 'YouTube', icon: YoutubeIcon, colorClass: 'text-youtube' },
-  { name: 'Google Business', icon: GBPIcon, colorClass: '' },
-  { name: 'Pinterest', icon: PinterestIcon, colorClass: 'text-pinterest' },
-  { name: 'Threads', icon: ThreadsIcon, colorClass: 'text-fg-neutral-primary' }
 ]
 
 const providers = computed(() => {
@@ -244,7 +226,7 @@ watch(
 
             <div class="mt-s grid grid-cols-4 sm:grid-cols-7 gap-xs">
               <span
-                v-for="network in proNetworks"
+                v-for="network in PRO_NETWORKS"
                 :key="network.name"
                 class="group flex flex-col items-center gap-xxs px-xxs py-s rounded-default cursor-pointer transition-colors ease-in-out duration-200 hover:bg-container-secondary-hover"
               >

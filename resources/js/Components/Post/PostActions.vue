@@ -18,9 +18,6 @@ import PureButton from "@/Components/Button/PureButton.vue"
 import TertiaryButton from "@/Components/Button/TertiaryButton.vue"
 import PaperAirplaneIcon from "@/Icons/PaperAirplaneMini.vue"
 import XIcon from "@/Icons/XMarkMini.vue"
-import Forward from "../../Icons/ForwardMini.vue";
-import UpgradePro from "../Pro/UpgradePro.vue";
-import ProLabel from "../Pro/ProLabel.vue";
 
 const props = defineProps({
     form: {
@@ -165,24 +162,6 @@ const accounts = computed(() => {
       />
 
       <template v-if="editAllowed">
-        <UpgradePro placement="composer_queue">
-          <template #trigger>
-            <SecondaryButton
-              :hidden-text-on-small-screen="true"
-              :disabled="!canSchedule || isLoading"
-              size="md"
-            >
-              <template #icon>
-                <Forward />
-              </template>
-
-              Add to queue
-
-              <ProLabel :with-title="false" padding-class="p-[2px]" class="ms-xxs" />
-            </SecondaryButton>
-          </template>
-        </UpgradePro>
-
         <PrimaryButton
           :hidden-text-on-small-screen="true"
           :disabled="!canSchedule || isLoading"

@@ -66,6 +66,14 @@ const SPOTLIGHTS = {
     headline: 'Publish the first comment with your post',
     desc: 'Keep links and hashtags out of the caption, or split a long text into a thread.'
   },
+  editor_reels_stories: {
+    headline: 'Publish Facebook Reels and Stories',
+    desc: 'Choose whether a video goes out as a feed post, a Reel or a Story, with the checks each one needs.'
+  },
+  editor_comments: {
+    headline: 'Talk about a post with your team, right next to it',
+    desc: 'Leave comments, mention teammates and see who changed what and when.'
+  },
   composer_queue: {
     headline: 'Fill your schedule without picking a time for every post',
     desc: 'Set your posting times once. Each post you add to the queue takes the next free slot.'
@@ -107,6 +115,9 @@ const SPOTLIGHTS = {
     descAfter: 'and more, for you and for each person on your team.'
   }
 }
+
+// The hint under a Facebook video asks the same question as the Reels & Stories row, from its own place.
+SPOTLIGHTS.editor_facebook_reel = SPOTLIGHTS.editor_reels_stories
 
 const spotlight = computed(() => SPOTLIGHTS[props.placement] ?? null)
 
@@ -186,6 +197,10 @@ const cloudPoints = [
       aria-labelledby="upgrade-pro-title"
       class="relative bg-surface"
     >
+      <!-- The Pro light along the edges, laid over the sections: an inset shadow on the dialog itself
+           would sit under their backgrounds. -->
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-10 shadow-pro" />
+
       <div class="relative overflow-hidden surface-navigation px-base pt-base pb-m sm:px-l sm:pt-l">
         <div class="relative flex items-start justify-between gap-base">
           <span

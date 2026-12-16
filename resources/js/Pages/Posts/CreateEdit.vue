@@ -21,12 +21,11 @@ import PostStatus from "@/Components/Post/PostStatus.vue";
 import Alert from "@/Components/Util/Alert.vue";
 import PostErrors from "@/Components/Post/PostErrors.vue";
 import EyeIcon from "@/Icons/Eye.vue"
-import PostActivity from "../../Components/PostActivity/PostActivity.vue";
+import PostProFeatures from "@/Components/Post/PostProFeatures.vue";
 import Tabs from "../../Components/Navigation/Tabs.vue";
 import Tab from "../../Components/Navigation/Tab.vue";
 import SidebarIcon from "@/Icons/Sidebar.vue";
-import ChatBubbleLeftRight from "../../Icons/ChatBubbleLeftRight.vue";
-import ProLabel from "../../Components/Pro/ProLabel.vue";
+import ProStar from "@/Icons/ProStar.vue";
 
 const props = defineProps(['post', 'schedule_at', 'accounts', 'prefill']);
 
@@ -72,7 +71,7 @@ const tabTitles = {
     delivery: 'Delivery',
     preview: 'Preview',
     tags: 'Labels',
-    activity: 'Activity',
+    pro: 'Do more with Pro',
 };
 
 // The section blurs under its title as it scrolls away, the same way the settings sidebar does.
@@ -307,21 +306,9 @@ watch(form, debounce(() => {
                   <TagIcon />
                 </template>
               </Tab>
-              <Tab
-                v-tooltip="'Activity'"
-                :active="tab === 'activity'"
-                class="relative"
-                @click="setTab('activity')"
-              >
+              <Tab v-tooltip="'Do more with Pro'" :active="tab === 'pro'" @click="setTab('pro')">
                 <template #icon>
-                  <span class="relative inline-flex">
-                    <ChatBubbleLeftRight />
-                    <ProLabel
-                      :with-title="false"
-                      padding-class="p-px"
-                      class="absolute! -top-1.5 -right-2"
-                    />
-                  </span>
+                  <ProStar class="text-primary-500" />
                 </template>
               </Tab>
             </Tabs>
@@ -333,7 +320,6 @@ watch(form, debounce(() => {
                 class="inline-flex items-center gap-xs text-xs leading-5 font-medium text-fg-neutral-secondary"
               >
                 {{ tabTitles[tab] }}
-                <ProLabel v-if="tab === 'activity'" />
               </div>
             </div>
 
@@ -363,8 +349,8 @@ watch(form, debounce(() => {
                   <PostTags :items="form.tags" class="p-m pl-0" @update="form.tags = $event" />
                 </template>
 
-                <template v-if="tab === 'activity'">
-                  <PostActivity :post="$page.props.post" class="pb-m" />
+                <template v-if="tab === 'pro'">
+                  <PostProFeatures class="p-m pl-0" />
                 </template>
               </div>
             </div>

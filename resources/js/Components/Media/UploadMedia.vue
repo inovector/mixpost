@@ -4,13 +4,7 @@ import { usePage } from '@inertiajs/vue3'
 import { nanoid } from 'nanoid'
 import useNotifications from '@/Composables/useNotifications'
 import UploadProgressPanel from '@/Components/Media/UploadProgressPanel.vue'
-import UpgradePro from '@/Components/Pro/UpgradePro.vue'
-import ProLabel from '@/Components/Pro/ProLabel.vue'
-import GhostButton from '@/Components/Button/GhostButton.vue'
 import SecondaryButton from '@/Components/Button/SecondaryButton.vue'
-import FolderIcon from '@/Icons/FolderMini.vue'
-import LinkIcon from '@/Icons/LinkMini.vue'
-import SparklesIcon from '@/Icons/SparklesMini.vue'
 import ArrowUpTrayIcon from '@/Icons/ArrowUpTray.vue'
 import ArrowUpTrayMiniIcon from '@/Icons/ArrowUpTrayMini.vue'
 
@@ -30,12 +24,6 @@ const { notify } = useNotifications()
 
 const mimeTypes = props.mimeTypes.length ? props.mimeTypes : usePage().props.mixpost.mime_types
 
-// What Mixpost Pro adds to the uploader, shown here so it is known to exist.
-const proActions = [
-  { key: 'folder', label: 'Upload folder', icon: FolderIcon },
-  { key: 'ai', label: 'AI', icon: SparklesIcon },
-  { key: 'url', label: 'From URL', icon: LinkIcon }
-]
 
 const FORMAT_LABELS = {
   'image/jpg': 'jpg',
@@ -286,27 +274,6 @@ watch(
       </div>
     </div>
 
-    <div
-      class="flex flex-wrap items-center justify-center sm:justify-start gap-x-xs sm:gap-x-m gap-y-xs shrink-0 [&>*]:whitespace-nowrap"
-    >
-      <UpgradePro v-for="action in proActions" :key="action.key" :placement="`media_upload_${action.key}`">
-        <template #trigger>
-          <GhostButton
-            size="sm"
-            class="text-fg-neutral-tertiary!"
-            :class="{ 'max-sm:hidden': action.key === 'folder' }"
-          >
-            <template #icon>
-              <component :is="action.icon" class="size-4!" />
-            </template>
-            <span class="inline-flex items-center gap-xs">
-              {{ action.label }}
-              <ProLabel :with-title="false" padding-class="p-[1px]" />
-            </span>
-          </GhostButton>
-        </template>
-      </UpgradePro>
-    </div>
   </div>
 
   <UploadProgressPanel
