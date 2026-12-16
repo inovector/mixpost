@@ -67,7 +67,7 @@ const add = () => {
       @click="add"
     />
 
-    <div class="relative shrink-0 mt-xs px-xs flex items-center gap-xs">
+    <div class="pointer-events-none relative shrink-0 mt-xs px-xs flex items-center gap-xs">
       <span
         :class="{
           'bg-primary-500 text-primary-context': isToday,
