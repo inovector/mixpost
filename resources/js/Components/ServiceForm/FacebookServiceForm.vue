@@ -14,6 +14,7 @@ import Checkbox from "../Form/Checkbox.vue";
 import InputHidden from "../Form/InputHidden.vue";
 import LabelSuffix from "../Form/LabelSuffix.vue";
 import Label from "../Form/Label.vue";
+import ClipboardCard from "../Util/ClipboardCard.vue";
 
 const props = defineProps({
     form: {
@@ -130,5 +131,11 @@ const save = () => {
         </HorizontalGroup>
 
         <PrimaryButton @click="save" class="mt-base">Save</PrimaryButton>
+    </Panel>
+
+    <Panel class="mt-base">
+        <template #title>Callback URL</template>
+
+        <ClipboardCard full-width>{{ route('mixpost.callbackSocialProvider', {provider: 'facebook_page'}) }}</ClipboardCard>
     </Panel>
 </template>
