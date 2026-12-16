@@ -26,6 +26,11 @@ const props = defineProps({
   placement: {
     type: String,
     default: 'unknown'
+  },
+  // Off where a control that can't hold the modal opens it, such as an item of a dropdown that closes on click.
+  withTrigger: {
+    type: Boolean,
+    default: true
   }
 })
 
@@ -42,6 +47,8 @@ const open = () => {
 const close = () => {
   show.value = false
 }
+
+defineExpose({ open })
 
 // A click on a locked feature is the strongest signal of intent there is, so that feature becomes the
 // headline: the modal answers the question the user had before it lists anything else.
@@ -102,6 +109,22 @@ const SPOTLIGHTS = {
     headline: 'Organize your media into folders',
     desc: 'Sort images and videos by campaign, client or topic.'
   },
+  analytics_top_posts: {
+    headline: 'See which of your posts work best',
+    desc: 'Rank your posts by engagement and open any of them to see how it performed.'
+  },
+  analytics_best_time: {
+    headline: 'Post on the day and at the hour your audience responds',
+    desc: 'Mixpost reads the engagement of your own posts and tells you when to publish the next one.'
+  },
+  analytics_hashtags: {
+    headline: 'Find the hashtags that bring engagement',
+    desc: 'See which hashtags appear on the posts your audience engages with most.'
+  },
+  analytics_compare: {
+    headline: 'See how every number changed',
+    desc: 'Compare each metric with the period before, and look at any date range you choose.'
+  },
   // `languages` sit between `desc` and `descAfter`, each with its flag.
   profile_language: {
     headline: 'Use Mixpost in your own language',
@@ -118,6 +141,9 @@ const SPOTLIGHTS = {
 
 // The hint under a Facebook video asks the same question as the Reels & Stories row, from its own place.
 SPOTLIGHTS.editor_facebook_reel = SPOTLIGHTS.editor_reels_stories
+
+// The period picker asks for the same thing as the comparison row in the analytics panel.
+SPOTLIGHTS.analytics_period = SPOTLIGHTS.analytics_compare
 
 const spotlight = computed(() => SPOTLIGHTS[props.placement] ?? null)
 
@@ -182,13 +208,15 @@ const cloudPoints = [
 ]
 </script>
 <template>
-  <div v-if="!$slots.trigger" role="button" class="relative" @click="open">
-    <ProLabel />
-  </div>
+  <template v-if="withTrigger">
+    <div v-if="!$slots.trigger" role="button" class="relative" @click="open">
+      <ProLabel />
+    </div>
 
-  <div v-else role="button" class="relative" @click="open">
-    <slot name="trigger" />
-  </div>
+    <div v-else role="button" class="relative" @click="open">
+      <slot name="trigger" />
+    </div>
+  </template>
 
   <Modal :show="show" max-width="5xl" :closeable="true" dialog-class="overflow-clip" @close="close">
     <div

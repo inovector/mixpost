@@ -87,7 +87,7 @@ Route::middleware($middleware)
     ->name('mixpost.')
     ->group(function () {
         Route::get('/', HomeController::class)->name('dashboard');
-        Route::get('analytics', AnalyticsController::class)->name('analytics');
+        Route::get('analytics/{account?}', AnalyticsController::class)->name('analytics');
         Route::get('reports', ReportsController::class)->name('reports');
 
         Route::prefix('accounts')->name('accounts.')->group(function () {
