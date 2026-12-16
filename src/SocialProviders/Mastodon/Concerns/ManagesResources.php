@@ -39,7 +39,12 @@ trait ManagesResources
             return $mediaResponse;
         }
 
-        $postParameters = ['status' => $text];
+        // Sent on every post, so it doesn't fall back to the visibility and quote setting of the user's Mastodon profile.
+        $postParameters = [
+            'status' => $text,
+            'visibility' => 'public',
+            'quote_approval_policy' => 'public',
+        ];
 
         $ids = $mediaResponse->ids;
         if (! empty($ids)) {
