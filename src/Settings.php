@@ -6,6 +6,7 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
+use Inovector\Mixpost\Enums\Appearance;
 use Inovector\Mixpost\Models\Setting;
 
 class Settings
@@ -26,6 +27,7 @@ class Settings
             'week_starts_on' => 1,
             'admin_email' => '',
             'default_accounts' => [],
+            'appearance' => Appearance::LIGHT->value,
         ];
     }
 
@@ -36,6 +38,7 @@ class Settings
             'time_format' => ['required', Rule::in([12, 24])],
             'week_starts_on' => ['required', Rule::in([0, 1])],
             'admin_email' => ['required', 'email'],
+            'appearance' => ['required', Rule::enum(Appearance::class)],
         ];
     }
 

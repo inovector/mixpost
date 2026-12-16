@@ -1,17 +1,28 @@
 <script setup>
-import { Head } from '@inertiajs/vue3'
+import { Head, useForm } from '@inertiajs/vue3'
 import PageHeader from '@/Components/DataDisplay/PageHeader.vue'
 import Panel from '@/Components/Surface/Panel.vue'
 import UserAccount from '@/Components/Profile/UserAccount.vue'
+import Preferences from '@/Components/Profile/Preferences.vue'
 import Password from '@/Components/Profile/Password.vue'
 import TwoFactorAuth from '@/Components/Profile/TwoFactorAuth.vue'
 
-defineProps({
+const props = defineProps({
+  settings: {
+    type: Object,
+    required: true
+  },
+  timezoneList: {
+    type: Object,
+    required: true
+  },
   isTwoFactorAuthEnabled: {
     type: Boolean,
     default: false
   }
 })
+
+const form = useForm(props.settings)
 </script>
 <template>
   <Head title="My Settings" />
@@ -25,6 +36,13 @@ defineProps({
         <template #description>Update your account's profile information and email address.</template>
 
         <UserAccount />
+      </Panel>
+
+      <Panel>
+        <template #title>My Preferences</template>
+        <template #description>Update your general preferences.</template>
+
+        <Preferences :form="form" :timezone-list="timezoneList" />
       </Panel>
 
       <Panel>

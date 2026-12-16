@@ -15,6 +15,10 @@ import YoutubeIcon from '../../Icons/Youtube.vue'
 import CheckIcon from '../../Icons/CheckMini.vue'
 import XMarkMini from '../../Icons/XMarkMini.vue'
 import ArrowTopRightIcon from '../../Icons/ArrowTopRightOnSquareMini.vue'
+import germanFlag from '@img/flags/de.svg'
+import frenchFlag from '@img/flags/fr.svg'
+import spanishFlag from '@img/flags/es.svg'
+import italianFlag from '@img/flags/it.svg'
 import { UPSELL_CAMPAIGN, UPSELL_PRICES, UPSELL_SURFACE, upsellUrl } from '@/Constants/Upsell'
 
 const props = defineProps({
@@ -89,6 +93,18 @@ const SPOTLIGHTS = {
   media_new_folder: {
     headline: 'Organize your media into folders',
     desc: 'Sort images and videos by campaign, client or topic.'
+  },
+  // `languages` sit between `desc` and `descAfter`, each with its flag.
+  profile_language: {
+    headline: 'Use Mixpost in your own language',
+    desc: 'Switch the interface to',
+    languages: [
+      { name: 'German', flag: germanFlag },
+      { name: 'French', flag: frenchFlag },
+      { name: 'Spanish', flag: spanishFlag },
+      { name: 'Italian', flag: italianFlag }
+    ],
+    descAfter: 'and more, for you and for each person on your team.'
   }
 }
 
@@ -211,6 +227,12 @@ const cloudPoints = [
           class="relative mt-xs max-w-2xl text-base text-fg-neutral-primary text-pretty"
         >
           {{ spotlight.desc }}
+          <template v-for="language in spotlight.languages" :key="language.name">
+            <span class="whitespace-nowrap font-medium">
+              <img :src="language.flag" alt="" class="mx-[0.15em] inline-block h-[0.85em] w-auto rounded-[2px] align-[-0.05em]" />{{ language.name }},
+            </span>
+          </template>
+          {{ spotlight.descAfter }}
         </p>
       </div>
 

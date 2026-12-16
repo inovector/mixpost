@@ -38,6 +38,7 @@ use Inovector\Mixpost\Http\Controllers\TagsController;
 use Inovector\Mixpost\Http\Controllers\TwoFactorAuthController;
 use Inovector\Mixpost\Http\Controllers\UpdateAuthUserController;
 use Inovector\Mixpost\Http\Controllers\UpdateAuthUserPasswordController;
+use Inovector\Mixpost\Http\Controllers\UpdateAuthUserPreferencesController;
 use Inovector\Mixpost\Http\Controllers\UpdatePostScheduledAtController;
 use Inovector\Mixpost\Http\Middleware\Auth as MixpostAuthMiddleware;
 use Inovector\Mixpost\Http\Middleware\EnsurePasswordConfirmed;
@@ -138,6 +139,7 @@ Route::middleware($middleware)
             Route::get('/', [ProfileController::class, 'index'])->name('index');
             Route::put('user', UpdateAuthUserController::class)->name('updateUser');
             Route::put('password', UpdateAuthUserPasswordController::class)->name('updatePassword');
+            Route::put('preferences', UpdateAuthUserPreferencesController::class)->name('updatePreferences');
             Route::post('confirm-password', ConfirmPasswordController::class)->name('confirmPassword');
 
             if (Features::isTwoFactorAuthEnabled()) {
