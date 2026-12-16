@@ -6,8 +6,10 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Inovector\Mixpost\Contracts\ProviderReports;
 use Inovector\Mixpost\Models\Account;
+use Inovector\Mixpost\Reports\BlueskyReports;
 use Inovector\Mixpost\Reports\FacebookPageReports;
 use Inovector\Mixpost\Reports\MastodonReports;
+use Inovector\Mixpost\Reports\PixelfedReports;
 use Inovector\Mixpost\Reports\TwitterReports;
 
 class Reports extends FormRequest
@@ -28,6 +30,8 @@ class Reports extends FormRequest
             'twitter' => TwitterReports::class,
             'facebook_page' => FacebookPageReports::class,
             'mastodon' => MastodonReports::class,
+            'pixelfed' => PixelfedReports::class,
+            'bluesky' => BlueskyReports::class,
             default => null
         };
 

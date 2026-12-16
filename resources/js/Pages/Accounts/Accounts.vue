@@ -17,6 +17,8 @@ import DropdownItem from '@/Components/Dropdown/DropdownItem.vue'
 import AlertUnconfiguredService from '@/Components/Service/AlertUnconfiguredService.vue'
 import EllipsisVerticalIcon from '@/Icons/EllipsisVerticalMini.vue'
 import RefreshIcon from '@/Icons/ArrowPathMini.vue'
+import KeyIcon from '@/Icons/KeyMini.vue'
+import ArrowTopRightOnSquareIcon from '@/Icons/ArrowTopRightOnSquareMini.vue'
 import TrashIcon from '@/Icons/TrashMini.vue'
 import PlusIcon from '@/Icons/PlusMini.vue'
 
@@ -43,6 +45,28 @@ const updateAccount = accountUuid => {
       }
     }
   )
+}
+
+// Runs the authorization again to restore a lost connection. Server-based networks reuse the server
+// stored on the account, so the user needn't enter it again.
+const reauthenticate = account => {
+  const data = {}
+
+  if (account.provider === 'mastodon' || account.provider === 'pixelfed') {
+    data.server = account.data?.server
+  }
+
+  if (account.provider === 'bluesky') {
+    data.service = 'custom'
+    data.server = account.data?.server
+  }
+
+  router.post(route('mixpost.accounts.add', { provider: account.provider }), data, {
+    preserveScroll: true,
+    onError: errors => {
+      notify('error', Object.values(errors)[0])
+    }
+  })
 }
 
 const deleteAccount = () => {
@@ -128,11 +152,29 @@ const closeConfirmationAccountDeletion = () => {
                     </PureButton>
                   </template>
                   <template #content>
+                    <DropdownItem
+                      v-if="account.external_account_url"
+                      as="a"
+                      :href="account.external_account_url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <template #icon>
+                        <ArrowTopRightOnSquareIcon />
+                      </template>
+                      View profile
+                    </DropdownItem>
                     <DropdownItem as="button" @click="updateAccount(account.uuid)">
                       <template #icon>
                         <RefreshIcon />
                       </template>
                       Update
+                    </DropdownItem>
+                    <DropdownItem as="button" @click="reauthenticate(account)">
+                      <template #icon>
+                        <KeyIcon />
+                      </template>
+                      Re-authenticate
                     </DropdownItem>
                     <DropdownItem as="button" @click="confirmationAccountDeletion = account.uuid">
                       <template #icon>

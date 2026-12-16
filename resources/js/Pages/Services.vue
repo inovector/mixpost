@@ -11,6 +11,9 @@ import FacebookIcon from '@/Icons/Facebook.vue'
 import TwitterIcon from '@/Icons/Twitter.vue'
 import UnsplashIcon from '@/Icons/Unsplash.vue'
 import GiphyIcon from '@/Icons/Giphy.vue'
+import BlueskyIcon from '@/Icons/Bluesky.vue'
+import MastodonIcon from '@/Icons/Mastodon.vue'
+import PixelfedIcon from '@/Icons/Pixelfed.vue'
 
 defineOptions({ layout: AdminLayout })
 
@@ -19,6 +22,12 @@ const TwitterServiceForm = defineAsyncComponent(
 )
 const FacebookServiceForm = defineAsyncComponent(
   () => import('@/Components/ServiceForm/FacebookServiceForm.vue')
+)
+const BlueskyServiceForm = defineAsyncComponent(
+  () => import('@/Components/ServiceForm/BlueskyServiceForm.vue')
+)
+const ServerAppsManager = defineAsyncComponent(
+  () => import('@/Components/ServiceForm/ServerAppsManager.vue')
 )
 const UnsplashServiceForm = defineAsyncComponent(
   () => import('@/Components/ServiceForm/UnsplashServiceForm.vue')
@@ -29,7 +38,7 @@ const GiphyServiceForm = defineAsyncComponent(
 
 const pageTitle = 'Third Party Services'
 
-const props = defineProps(['services'])
+const props = defineProps(['services', 'mastodonServers', 'pixelfedServers'])
 
 const form = useForm(props.services)
 
@@ -50,6 +59,24 @@ const tabGroups = [
         label: 'X',
         icon: markRaw(TwitterIcon),
         iconClass: 'text-fg-neutral-primary'
+      },
+      {
+        key: 'bluesky',
+        label: 'Bluesky',
+        icon: markRaw(BlueskyIcon),
+        iconClass: 'text-bluesky'
+      },
+      {
+        key: 'mastodon',
+        label: 'Mastodon',
+        icon: markRaw(MastodonIcon),
+        iconClass: 'text-mastodon'
+      },
+      {
+        key: 'pixelfed',
+        label: 'Pixelfed',
+        icon: markRaw(PixelfedIcon),
+        iconClass: 'text-pixelfed'
       }
     ]
   },
@@ -104,6 +131,30 @@ const tabGroups = [
 
     <template v-if="tab === 'twitter'">
       <TwitterServiceForm :form="form.twitter" />
+    </template>
+
+    <template v-if="tab === 'bluesky'">
+      <BlueskyServiceForm :form="form.bluesky" />
+    </template>
+
+    <template v-if="tab === 'mastodon'">
+      <ServerAppsManager
+        provider="mastodon"
+        name="Mastodon"
+        :servers="mastodonServers"
+        delete-route="mixpost.services.deleteMastodonService"
+        recreate-route="mixpost.services.recreateMastodonService"
+      />
+    </template>
+
+    <template v-if="tab === 'pixelfed'">
+      <ServerAppsManager
+        provider="pixelfed"
+        name="Pixelfed"
+        :servers="pixelfedServers"
+        delete-route="mixpost.services.deletePixelfedService"
+        recreate-route="mixpost.services.recreatePixelfedService"
+      />
     </template>
 
     <template v-if="tab === 'unsplash'">

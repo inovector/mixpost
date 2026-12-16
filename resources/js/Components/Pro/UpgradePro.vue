@@ -134,8 +134,8 @@ const groups = computed(() => [
     items: [
       // The general headline already names the four biggest networks, so the list carries on from it.
       spotlight.value
-        ? 'Be on Instagram, LinkedIn, TikTok, YouTube and 5 more networks'
-        : 'Also Google Business Profile, Pinterest, Threads, Bluesky and Pixelfed',
+        ? 'Be on Instagram, LinkedIn, TikTok, YouTube and 3 more networks'
+        : 'Also Google Business Profile, Pinterest and Threads',
       'Post when your audience is most active',
       'Start conversations with a first comment or a thread'
     ]

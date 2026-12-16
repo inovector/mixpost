@@ -157,5 +157,22 @@ return [
                 'allow_mixing' => false,
             ],
         ],
+        'bluesky' => [
+            'simultaneous_posting_on_multiple_accounts' => true,
+            'post_character_limit' => 300,
+            'media_limit' => [
+                'photos' => 4,
+                'videos' => 1,
+                'gifs' => 1,
+                'allow_mixing' => false,
+            ],
+        ],
+        'pixelfed' => [
+            'simultaneous_posting_on_multiple_accounts' => true,
+            // Used until the account reads the limits its own server sets.
+            'post_character_limit' => 2000,
+            'media_limit' => 20,
+            'allow_mixing' => true,
+        ],
     ],
 ];

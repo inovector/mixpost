@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Inovector\Mixpost\Concerns\UsesSocialProviderResponse;
 use Inovector\Mixpost\Contracts\SocialProvider as SocialProviderContract;
+use Inovector\Mixpost\Http\Resources\AccountResource;
 use Inovector\Mixpost\Models\Account;
 
 abstract class SocialProvider implements SocialProviderContract
@@ -52,6 +53,12 @@ abstract class SocialProvider implements SocialProviderContract
         $className = basename(str_replace('\\', '/', get_class($this)));
 
         return Str::of($className)->replace('Provider', '')->snake();
+    }
+
+    // The account's public profile; an empty string when the network has none to link to.
+    public static function externalAccountUrl(AccountResource $accountResource): string
+    {
+        return '';
     }
 
     public static function name(): string

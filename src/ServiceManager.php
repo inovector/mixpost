@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 use Inovector\Mixpost\Collection\ServiceCollection;
 use Inovector\Mixpost\Exceptions\ServiceNotRegistered;
 use Inovector\Mixpost\Models\Service as ServiceModel;
+use Inovector\Mixpost\Services\BlueskyService;
 use Inovector\Mixpost\Services\FacebookService;
 use Inovector\Mixpost\Services\GiphyService;
 use Inovector\Mixpost\Services\TwitterService;
@@ -33,6 +34,7 @@ class ServiceManager
         return [
             FacebookService::class,
             TwitterService::class,
+            BlueskyService::class,
             UnsplashService::class,
             GiphyService::class,
         ];
@@ -141,13 +143,13 @@ class ServiceManager
 
     public function get(string $name, ?string $key = null)
     {
-        // Mastodon service is not exists. Each Mastodon server has its own configuration.
-        // Mastodon configuration is stored during connection process.
-        $isMastodon = Str::startsWith($name, 'mastodon.');
+        // Mastodon and Pixelfed services do not exist. Each server has its own configuration,
+        // stored during the connection process.
+        $isServerApp = Str::startsWith($name, ['mastodon.', 'pixelfed.']);
 
         $defaultPayload = [
-            'configuration' => $isMastodon ? [] : $this->getServiceClass($name)::form(),
-            'active' => $isMastodon,
+            'configuration' => $isServerApp ? [] : $this->getServiceClass($name)::form(),
+            'active' => $isServerApp,
         ];
 
         $value = $this->getFromCache($name, function () use ($name, $defaultPayload) {

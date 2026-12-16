@@ -18,6 +18,8 @@ import TwitterReports from '@/Components/Report/TwitterReports.vue'
 import FacebookPageReports from '@/Components/Report/FacebookPageReports.vue'
 import FacebookGroupReports from '@/Components/Report/FacebookGroupReports.vue'
 import MastodonReports from '@/Components/Report/MastodonReports.vue'
+import PixelfedReports from '@/Components/Report/PixelfedReports.vue'
+import BlueskyReports from '@/Components/Report/BlueskyReports.vue'
 
 const props = defineProps({
   accounts: {
@@ -75,7 +77,9 @@ const providers = {
   twitter: TwitterReports,
   facebook_page: FacebookPageReports,
   facebook_group: FacebookGroupReports,
-  mastodon: MastodonReports
+  mastodon: MastodonReports,
+  pixelfed: PixelfedReports,
+  bluesky: BlueskyReports
 }
 
 const component = computed(() => {

@@ -17,6 +17,9 @@ use Inovector\Mixpost\Http\Controllers\CalendarController;
 use Inovector\Mixpost\Http\Controllers\CallbackSocialProviderController;
 use Inovector\Mixpost\Http\Controllers\ConfirmPasswordController;
 use Inovector\Mixpost\Http\Controllers\CreateMastodonAppController;
+use Inovector\Mixpost\Http\Controllers\CreatePixelfedAppController;
+use Inovector\Mixpost\Http\Controllers\GenerateBlueskyPrivateKeyController;
+use Inovector\Mixpost\Http\Controllers\BlueskyOauthMetaController;
 use Inovector\Mixpost\Http\Controllers\DeletePostsController;
 use Inovector\Mixpost\Http\Controllers\DuplicatePostController;
 use Inovector\Mixpost\Http\Controllers\HomeController;
@@ -30,6 +33,7 @@ use Inovector\Mixpost\Http\Controllers\PostsController;
 use Inovector\Mixpost\Http\Controllers\ProfileController;
 use Inovector\Mixpost\Http\Controllers\ReportsController;
 use Inovector\Mixpost\Http\Controllers\SchedulePostController;
+use Inovector\Mixpost\Http\Controllers\ServerAppsController;
 use Inovector\Mixpost\Http\Controllers\ServicesController;
 use Inovector\Mixpost\Http\Controllers\SettingsController;
 use Inovector\Mixpost\Http\Controllers\SystemLogsController;
@@ -41,6 +45,7 @@ use Inovector\Mixpost\Http\Controllers\UpdateAuthUserPasswordController;
 use Inovector\Mixpost\Http\Controllers\UpdateAuthUserPreferencesController;
 use Inovector\Mixpost\Http\Controllers\UpdatePostScheduledAtController;
 use Inovector\Mixpost\Http\Middleware\Auth as MixpostAuthMiddleware;
+use Inovector\Mixpost\Http\Middleware\BlueskyService as BlueskyServiceMiddleware;
 use Inovector\Mixpost\Http\Middleware\EnsurePasswordConfirmed;
 use Inovector\Mixpost\Http\Middleware\HandleInertiaRequests;
 use Inovector\Mixpost\Http\Middleware\RedirectIfAuthenticated;
@@ -169,6 +174,21 @@ Route::middleware($middleware)
                 Route::put('{service}', [ServicesController::class, 'update'])->name('update');
 
                 Route::post('create-mastodon-app', CreateMastodonAppController::class)->name('createMastodonApp');
+                Route::post('create-pixelfed-app', CreatePixelfedAppController::class)->name('createPixelfedApp');
+                Route::post('generate-bluesky-private-key', GenerateBlueskyPrivateKeyController::class)->name('generateBlueskyPrivateKey');
+
+                Route::delete('delete-mastodon-service', [ServerAppsController::class, 'destroy'])
+                    ->defaults('provider', 'mastodon')
+                    ->name('deleteMastodonService');
+                Route::post('recreate-mastodon-service', [ServerAppsController::class, 'recreate'])
+                    ->defaults('provider', 'mastodon')
+                    ->name('recreateMastodonService');
+                Route::delete('delete-pixelfed-service', [ServerAppsController::class, 'destroy'])
+                    ->defaults('provider', 'pixelfed')
+                    ->name('deletePixelfedService');
+                Route::post('recreate-pixelfed-service', [ServerAppsController::class, 'recreate'])
+                    ->defaults('provider', 'pixelfed')
+                    ->name('recreatePixelfedService');
             });
 
             Route::prefix('system')->name('system.')->group(function () {
@@ -198,4 +218,13 @@ Route::middleware($middleware)
     ->name('mixpost.')
     ->group(function () {
         Route::get('callback/{provider}', CallbackSocialProviderController::class)->name('callbackSocialProvider');
+    });
+
+// Bluesky reads the client metadata and the public key from these URLs, without signing in.
+Route::middleware(BlueskyServiceMiddleware::class)
+    ->prefix(Util::callbackPath().'/bluesky/oauth')
+    ->name('mixpost.blueskyOauth.')
+    ->group(function () {
+        Route::get('client-metadata.json', [BlueskyOauthMetaController::class, 'clientMeta'])->name('clientMeta');
+        Route::get('jwks', [BlueskyOauthMetaController::class, 'jwks'])->name('jwks');
     });

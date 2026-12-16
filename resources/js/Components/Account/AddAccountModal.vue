@@ -20,11 +20,11 @@ import YoutubeIcon from '@/Icons/Youtube.vue'
 import GBPIcon from '@/Icons/GBP.vue'
 import PinterestIcon from '@/Icons/Pinterest.vue'
 import ThreadsIcon from '@/Icons/Threads.vue'
-import BlueskyIcon from '@/Icons/Bluesky.vue'
-import PixelfedIcon from '@/Icons/Pixelfed.vue'
 import mastodonLogo from '@img/servers/mastodon.png'
 import indiewebLogo from '@img/servers/indieweb.png'
 import fosstodonLogo from '@img/servers/fosstodon.png'
+import pixelfedLogo from '@img/servers/pixelfed.png'
+import blueskyLogo from '@img/servers/bluesky.png'
 
 const props = defineProps({
   show: {
@@ -50,12 +50,33 @@ const catalogue = [
     provider: 'mastodon',
     name: 'Mastodon',
     entity: 'Profile',
+    createAppRoute: 'mixpost.services.createMastodonApp',
     servers: [
       { host: 'mastodon.social', label: 'mastodon.social', logo: mastodonLogo },
       { host: 'mstdn.social', label: 'mstdn.social', logo: mastodonLogo },
       { host: 'indieweb.social', label: 'indieweb.social', logo: indiewebLogo },
       { host: 'fosstodon.org', label: 'fosstodon.org', logo: fosstodonLogo }
     ]
+  },
+  {
+    provider: 'pixelfed',
+    name: 'Pixelfed',
+    entity: 'Profile',
+    createAppRoute: 'mixpost.services.createPixelfedApp',
+    servers: [
+      { host: 'pixelfed.social', label: 'pixelfed.social', logo: pixelfedLogo },
+      { host: 'gram.social', label: 'gram.social', logo: pixelfedLogo },
+      { host: 'pixelfed.art', label: 'pixelfed.art', logo: pixelfedLogo }
+    ]
+  },
+  {
+    provider: 'bluesky',
+    name: 'Bluesky',
+    entity: 'Profile',
+    service: 'bluesky',
+    // A Bluesky server is entered as a full address, and needs no app of its own.
+    customServerUrl: true,
+    servers: [{ host: 'bsky.social', label: 'Bluesky', logo: blueskyLogo }]
   },
   {
     provider: 'twitter',
@@ -74,9 +95,7 @@ const proNetworks = [
   { name: 'YouTube', icon: YoutubeIcon, colorClass: 'text-youtube' },
   { name: 'Google Business', icon: GBPIcon, colorClass: '' },
   { name: 'Pinterest', icon: PinterestIcon, colorClass: 'text-pinterest' },
-  { name: 'Threads', icon: ThreadsIcon, colorClass: 'text-fg-neutral-primary' },
-  { name: 'Bluesky', icon: BlueskyIcon, colorClass: 'text-bluesky' },
-  { name: 'Pixelfed', icon: PixelfedIcon, colorClass: 'text-pixelfed' }
+  { name: 'Threads', icon: ThreadsIcon, colorClass: 'text-fg-neutral-primary' }
 ]
 
 const providers = computed(() => {
@@ -90,10 +109,14 @@ const isConnecting = ref(false)
 
 const isCustomServer = computed(() => serverChoice.value === 'custom')
 
-// Mastodon stores a bare host name.
+// Mastodon and Pixelfed store a bare host name, Bluesky the full address.
 const resolvedServer = computed(() => {
   if (!isCustomServer.value) {
     return serverChoice.value
+  }
+
+  if (selectedProvider.value?.customServerUrl) {
+    return customServer.value.trim()
   }
 
   return customServer.value
@@ -120,15 +143,20 @@ const selectProvider = item => {
 
   isConnecting.value = true
 
-  router.post(
-    route('mixpost.accounts.add', { provider: item.provider }),
-    {},
-    {
-      onSuccess: stopConnecting,
-      onError: stopConnecting,
-      onCancel: stopConnecting
-    }
-  )
+  redirectToProvider(item.provider, {})
+}
+
+// The errors of starting the authorization, such as a server that cannot be reached, come back as
+// validation errors.
+const redirectToProvider = (provider, data) => {
+  router.post(route('mixpost.accounts.add', { provider }), data, {
+    onSuccess: stopConnecting,
+    onError: errors => {
+      stopConnecting()
+      notify('error', Object.values(errors)[0])
+    },
+    onCancel: stopConnecting
+  })
 }
 
 const back = () => {
@@ -138,7 +166,7 @@ const back = () => {
   isConnecting.value = false
 }
 
-// A Mastodon server needs an application registered on it before the OAuth flow.
+// A Mastodon or Pixelfed server needs an application registered on it before the OAuth flow.
 const connect = () => {
   if (!canSubmit.value) {
     return
@@ -147,23 +175,25 @@ const connect = () => {
   isConnecting.value = true
 
   const server = resolvedServer.value
+  const provider = selectedProvider.value.provider
+
+  if (!selectedProvider.value.createAppRoute) {
+    redirectToProvider(
+      provider,
+      isCustomServer.value ? { service: 'custom', server } : { service: provider }
+    )
+
+    return
+  }
 
   axios
-    .post(route('mixpost.services.createMastodonApp'), { server })
+    .post(route(selectedProvider.value.createAppRoute), { server })
     .then(() => {
-      router.post(
-        route('mixpost.accounts.add', { provider: 'mastodon' }),
-        { server },
-        {
-          onSuccess: stopConnecting,
-          onError: stopConnecting,
-          onCancel: stopConnecting
-        }
-      )
+      redirectToProvider(provider, { server })
     })
     .catch(error => {
       stopConnecting()
-      notify('error', error)
+      notify('error', error.response?.data?.errors?.server?.[0] || 'The server could not be reached. Try again!')
     })
 }
 
@@ -212,7 +242,7 @@ watch(
               <ProLabel class="cursor-pointer" />
             </div>
 
-            <div class="mt-s grid grid-cols-3 sm:grid-cols-5 gap-xs">
+            <div class="mt-s grid grid-cols-4 sm:grid-cols-7 gap-xs">
               <span
                 v-for="network in proNetworks"
                 :key="network.name"
@@ -289,11 +319,11 @@ watch(
         </div>
 
         <HorizontalGroup v-if="isCustomServer" class="mt-base">
-          <template #title>Enter your Mastodon server</template>
+          <template #title>Enter your {{ selectedProvider.name }} server</template>
           <Input
             v-model="customServer"
-            type="text"
-            placeholder="example.server"
+            :type="selectedProvider.customServerUrl ? 'url' : 'text'"
+            :placeholder="selectedProvider.customServerUrl ? 'https://example.com' : 'example.server'"
             :autofocus="true"
             @keyup.enter="connect"
           />

@@ -56,4 +56,11 @@ class MastodonProvider extends SocialProvider
 
         return "https://$server/@$accountResource->username/{$accountResource->pivot->provider_post_id}";
     }
+
+    public static function externalAccountUrl(AccountResource $accountResource): string
+    {
+        $server = $accountResource->data['server'] ?? null;
+
+        return $server ? "https://$server/@$accountResource->username" : '';
+    }
 }

@@ -6,6 +6,7 @@ import usePostValidator from "../../Composables/usePostValidator";
 import useEditor from "@/Composables/useEditor";
 import usePostCharacterLimit from "../../Composables/usePostCharacterLimit";
 import usePostMediaLimit from "../../Composables/usePostMediaLimit";
+import usePostVersions from "../../Composables/usePostVersions";
 
 const props = defineProps({
     selectedAccounts: {
@@ -128,6 +129,42 @@ const handleMediaMaxLimitError = ({used, limits, accountId, accountName}) => {
     }
 };
 
+const {accountHasVersion} = usePostVersions();
+
+// The accounts a version publishes to: the original version covers every account without its own.
+const getVersionAccounts = (versionId) => versionId === 0
+    ? props.selectedAccounts.filter(account => !accountHasVersion(props.versions, account.id))
+    : props.selectedAccounts.filter(account => account.id === versionId);
+
+// A provider that needs text `and` media, with at least one media item, cannot publish text alone (Pixelfed).
+const requiresMedia = (account) => {
+    const configs = account.post_configs;
+
+    return configs?.media_text_requirement_operator?.default === 'and'
+        && mediaTypesBasic.some(type => (configs.media_limit.min[type]?.default || 0) > 0);
+};
+
+const handleMediaRequiredError = ({used, versionId}) => {
+    const hasMedia = mediaTypesBasic.some(type => used[type] > 0);
+
+    getVersionAccounts(versionId).forEach(account => {
+        const key = `required_${account.id}`;
+
+        if (requiresMedia(account) && !hasMedia) {
+            addAccountError({
+                group: mediaErrorGroup,
+                key,
+                message: 'Add at least one photo or video.',
+                accountId: versionId,
+                accountName: account.name,
+                providerName: account.provider_name,
+            });
+        } else {
+            removeAccountError({group: mediaErrorGroup, key, accountId: versionId});
+        }
+    });
+};
+
 watch(
     [
         currentCharLeft,
@@ -154,6 +191,11 @@ watch(
                 accountName: account?.name || "",
             });
         }
+
+        handleMediaRequiredError({
+            used: currentMediaUsed.value,
+            versionId: props.activeVersion,
+        });
     }, 100));
 
 const init = () => {
@@ -184,6 +226,11 @@ const init = () => {
                     accountName: accountName || '',
                 });
             }
+
+            handleMediaRequiredError({
+                used: usedMedia,
+                versionId: version.account_id,
+            });
         });
     });
 };

@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Gate;
 use Inovector\Mixpost\Commands\ClearServicesCache;
 use Inovector\Mixpost\Commands\ClearSettingsCache;
 use Inovector\Mixpost\Commands\CreateMastodonApp;
+use Inovector\Mixpost\Commands\CreatePixelfedApp;
+use Inovector\Mixpost\Commands\GenerateBlueskyPrivateKey;
 use Inovector\Mixpost\Commands\DeleteOldData;
 use Inovector\Mixpost\Commands\ExchangeXTokensCommand;
 use Inovector\Mixpost\Commands\ImportAccountAudience;
@@ -46,6 +48,8 @@ class MixpostServiceProvider extends PackageServiceProvider
                 PublishAssetsCommand::class,
                 UpgradeDatabaseCommand::class,
                 CreateMastodonApp::class,
+                CreatePixelfedApp::class,
+                GenerateBlueskyPrivateKey::class,
                 ClearSettingsCache::class,
                 ClearServicesCache::class,
                 RunScheduledPosts::class,

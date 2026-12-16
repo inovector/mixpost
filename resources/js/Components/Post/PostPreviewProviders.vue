@@ -4,6 +4,8 @@ import usePostVersions from "@/Composables/usePostVersions";
 import PostPreviewTwitter from "@/Components/PostPreview/PostPreviewTwitter.vue"
 import PostPreviewFacebook from "@/Components/PostPreview/PostPreviewFacebook.vue"
 import PostPreviewMastodon from "@/Components/PostPreview/PostPreviewMastodon.vue"
+import PostPreviewPixelfed from "@/Components/PostPreview/PostPreviewPixelfed.vue"
+import PostPreviewBluesky from "@/Components/PostPreview/PostPreviewBluesky.vue"
 import Panel from "@/Components/Surface/Panel.vue";
 import Alert from "@/Components/Util/Alert.vue";
 import AccountProviderBadge from "@/Components/Account/AccountProviderBadge.vue";
@@ -36,7 +38,9 @@ const previews = computed(() => {
                 'twitter': PostPreviewTwitter,
                 'facebook_page': PostPreviewFacebook,
                 'facebook_group': PostPreviewFacebook,
-                'mastodon': PostPreviewMastodon
+                'mastodon': PostPreviewMastodon,
+                'pixelfed': PostPreviewPixelfed,
+                'bluesky': PostPreviewBluesky
             }[account.provider]
         }
     });
