@@ -37,7 +37,6 @@ const previews = computed(() => {
             providerComponent: {
                 'twitter': PostPreviewTwitter,
                 'facebook_page': PostPreviewFacebook,
-                'facebook_group': PostPreviewFacebook,
                 'mastodon': PostPreviewMastodon,
                 'pixelfed': PostPreviewPixelfed,
                 'bluesky': PostPreviewBluesky

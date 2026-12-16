@@ -13,7 +13,6 @@ const facebook = { icon: FacebookIcon, text: 'text-facebook', badge: 'bg-faceboo
 const PROVIDER_APPEARANCE = {
   facebook,
   facebook_page: facebook,
-  facebook_group: facebook,
   twitter: { icon: TwitterIcon, text: 'text-fg-neutral-primary', badge: 'bg-provider-mono' },
   mastodon: { icon: MastodonIcon, text: 'text-mastodon', badge: 'bg-mastodon' },
   pixelfed: { icon: PixelfedIcon, text: 'text-pixelfed', badge: 'bg-pixelfed' },

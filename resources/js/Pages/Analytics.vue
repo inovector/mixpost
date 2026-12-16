@@ -18,7 +18,6 @@ import ChartBar from '@/Icons/ChartBar.vue'
 import ProStar from '@/Icons/ProStar.vue'
 import TwitterReports from '@/Components/Report/TwitterReports.vue'
 import FacebookPageReports from '@/Components/Report/FacebookPageReports.vue'
-import FacebookGroupReports from '@/Components/Report/FacebookGroupReports.vue'
 import MastodonReports from '@/Components/Report/MastodonReports.vue'
 import PixelfedReports from '@/Components/Report/PixelfedReports.vue'
 import BlueskyReports from '@/Components/Report/BlueskyReports.vue'
@@ -79,7 +78,6 @@ const selectPeriod = value => {
 const providers = {
   twitter: TwitterReports,
   facebook_page: FacebookPageReports,
-  facebook_group: FacebookGroupReports,
   mastodon: MastodonReports,
   pixelfed: PixelfedReports,
   bluesky: BlueskyReports

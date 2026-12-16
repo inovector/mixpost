@@ -137,16 +137,6 @@ return [
                 'allow_mixing' => false,
             ],
         ],
-        'facebook_group' => [
-            'simultaneous_posting_on_multiple_accounts' => true,
-            'post_character_limit' => 5000,
-            'media_limit' => [
-                'photos' => 10,
-                'videos' => 1,
-                'gifs' => 1,
-                'allow_mixing' => false,
-            ],
-        ],
         'mastodon' => [
             'simultaneous_posting_on_multiple_accounts' => true,
             'post_character_limit' => 500,
