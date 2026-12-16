@@ -13,7 +13,6 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\ParallelTesting;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Redis;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Inertia\ServiceProvider;
 use Inovector\Mixpost\MixpostServiceProvider;
@@ -28,8 +27,6 @@ class TestCase extends Orchestra
     protected function setUp(): void
     {
         parent::setUp();
-
-        Route::get('login', fn () => 'Login Form')->name('login');
 
         Redis::flushAll();
         Cache::clear();
@@ -55,9 +52,6 @@ class TestCase extends Orchestra
         if (! RefreshDatabaseState::$migrated) {
             $this->ensureParallelDatabaseExists();
             $this->setUpMixpostDatabase();
-
-            $migration = include __DIR__.'/../vendor/orchestra/testbench-core/laravel/migrations/0001_01_01_000000_testbench_create_users_table.php';
-            $migration->up();
 
             $migration = include __DIR__.'/../vendor/orchestra/testbench-core/laravel/migrations/0001_01_01_000002_testbench_create_jobs_table.php';
             $migration->up();
@@ -89,7 +83,13 @@ class TestCase extends Orchestra
 
                 $this->artisan('vendor:publish', ['--tag' => 'mixpost-migrations', '--force' => true]);
 
-                $this->artisan('migrate:fresh', $this->migrateFreshUsing());
+                // The users table comes first: Mixpost tables point to it, as in an app where it already exists.
+                $this->artisan('db:wipe');
+
+                $migration = include __DIR__.'/../vendor/orchestra/testbench-core/laravel/migrations/0001_01_01_000000_testbench_create_users_table.php';
+                $migration->up();
+
+                $this->artisan('migrate');
             } finally {
                 flock($fp, LOCK_UN);
             }

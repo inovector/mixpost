@@ -4,6 +4,14 @@ import PageHeader from '@/Components/DataDisplay/PageHeader.vue'
 import Panel from '@/Components/Surface/Panel.vue'
 import UserAccount from '@/Components/Profile/UserAccount.vue'
 import Password from '@/Components/Profile/Password.vue'
+import TwoFactorAuth from '@/Components/Profile/TwoFactorAuth.vue'
+
+defineProps({
+  isTwoFactorAuthEnabled: {
+    type: Boolean,
+    default: false
+  }
+})
 </script>
 <template>
   <Head title="My Settings" />
@@ -26,6 +34,15 @@ import Password from '@/Components/Profile/Password.vue'
         </template>
 
         <Password />
+      </Panel>
+
+      <Panel v-if="isTwoFactorAuthEnabled">
+        <template #title>Two Factor Authentication</template>
+        <template #description>
+          Add a second step to signing in, so a stolen password is not enough to get into your account.
+        </template>
+
+        <TwoFactorAuth />
       </Panel>
     </div>
   </div>

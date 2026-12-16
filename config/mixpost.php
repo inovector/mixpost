@@ -28,9 +28,21 @@ return [
     'user_model' => \Inovector\Mixpost\Models\User::class,
 
     /*
-     * Mixpost will redirect unauthorized users to the route name specified here
+     * Mixpost will redirect unauthorized users to the route name specified here.
+     * Set it to a route of your own application (e.g. `login`) to sign users in there instead.
      */
-    'redirect_unauthorized_users_to_route' => 'login',
+    'redirect_unauthorized_users_to_route' => 'mixpost.login',
+
+    /*
+     * Optional features.
+     */
+    'features' => [
+        // Let users reset a forgotten password by email. Requires mail to be configured.
+        'forgot_password' => env('MIXPOST_FORGOT_PASSWORD', true),
+
+        // Let users protect their account with a code from an authenticator app.
+        'two_factor_auth' => env('MIXPOST_TWO_FACTOR_AUTH', true),
+    ],
 
     /*
      * The disk on which to store added files.

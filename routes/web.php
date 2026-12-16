@@ -6,9 +6,15 @@ use Illuminate\Support\Facades\Route;
 use Inovector\Mixpost\Http\Controllers\AccountEntitiesController;
 use Inovector\Mixpost\Http\Controllers\AccountsController;
 use Inovector\Mixpost\Http\Controllers\AddAccountController;
+use Inovector\Mixpost\Http\Controllers\Auth\InstallationController;
+use Inovector\Mixpost\Http\Controllers\Auth\LoginController;
+use Inovector\Mixpost\Http\Controllers\Auth\NewPasswordController;
+use Inovector\Mixpost\Http\Controllers\Auth\PasswordResetLinkController;
+use Inovector\Mixpost\Http\Controllers\Auth\TwoFactorLoginController;
 use Inovector\Mixpost\Http\Controllers\AuthenticatedController;
 use Inovector\Mixpost\Http\Controllers\CalendarController;
 use Inovector\Mixpost\Http\Controllers\CallbackSocialProviderController;
+use Inovector\Mixpost\Http\Controllers\ConfirmPasswordController;
 use Inovector\Mixpost\Http\Controllers\CreateMastodonAppController;
 use Inovector\Mixpost\Http\Controllers\DashboardController;
 use Inovector\Mixpost\Http\Controllers\DeletePostsController;
@@ -28,12 +34,40 @@ use Inovector\Mixpost\Http\Controllers\SettingsController;
 use Inovector\Mixpost\Http\Controllers\SystemLogsController;
 use Inovector\Mixpost\Http\Controllers\SystemStatusController;
 use Inovector\Mixpost\Http\Controllers\TagsController;
+use Inovector\Mixpost\Http\Controllers\TwoFactorAuthController;
 use Inovector\Mixpost\Http\Controllers\UpdateAuthUserController;
 use Inovector\Mixpost\Http\Controllers\UpdateAuthUserPasswordController;
 use Inovector\Mixpost\Http\Controllers\UpdatePostScheduledAtController;
 use Inovector\Mixpost\Http\Middleware\Auth as MixpostAuthMiddleware;
+use Inovector\Mixpost\Http\Middleware\EnsurePasswordConfirmed;
 use Inovector\Mixpost\Http\Middleware\HandleInertiaRequests;
+use Inovector\Mixpost\Http\Middleware\RedirectIfAuthenticated;
+use Inovector\Mixpost\Features;
 use Inovector\Mixpost\Util;
+
+// Signing in, the first run and resetting a password are for guests.
+Route::middleware(['web', RedirectIfAuthenticated::class, HandleInertiaRequests::class])
+    ->prefix(Util::corePath())
+    ->name('mixpost.')
+    ->group(function () {
+        Route::get('login', [LoginController::class, 'create'])->name('login');
+        Route::post('login', [LoginController::class, 'store']);
+
+        Route::get('installation', [InstallationController::class, 'create'])->name('installation');
+        Route::post('installation', [InstallationController::class, 'store']);
+
+        if (Features::isTwoFactorAuthEnabled()) {
+            Route::get('two-factor-login', [TwoFactorLoginController::class, 'create'])->name('two-factor.login');
+            Route::post('two-factor-login', [TwoFactorLoginController::class, 'store'])->middleware('throttle:6,1');
+        }
+
+        if (Features::isForgotPasswordEnabled()) {
+            Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
+            Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
+            Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
+            Route::post('reset-password', [NewPasswordController::class, 'store'])->name('password.store');
+        }
+    });
 
 $middleware = [
     'web',
@@ -102,6 +136,20 @@ Route::middleware($middleware)
             Route::get('/', [ProfileController::class, 'index'])->name('index');
             Route::put('user', UpdateAuthUserController::class)->name('updateUser');
             Route::put('password', UpdateAuthUserPasswordController::class)->name('updatePassword');
+            Route::post('confirm-password', ConfirmPasswordController::class)->name('confirmPassword');
+
+            if (Features::isTwoFactorAuthEnabled()) {
+                Route::prefix('two-factor-auth')
+                    ->name('two-factor-auth.')
+                    ->middleware(EnsurePasswordConfirmed::class)
+                    ->group(function () {
+                        Route::post('enable', [TwoFactorAuthController::class, 'enable'])->name('enable');
+                        Route::post('confirm', [TwoFactorAuthController::class, 'confirm'])->name('confirm');
+                        Route::get('recovery-codes', [TwoFactorAuthController::class, 'showRecoveryCodes'])->name('showRecoveryCodes');
+                        Route::post('regenerate-recovery-codes', [TwoFactorAuthController::class, 'regenerateRecoveryCodes'])->name('regenerateRecoveryCodes');
+                        Route::delete('disable', [TwoFactorAuthController::class, 'disable'])->name('disable');
+                    });
+            }
         });
 
         Route::prefix('admin')->group(function () {

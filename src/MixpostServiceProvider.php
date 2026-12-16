@@ -42,6 +42,7 @@ class MixpostServiceProvider extends PackageServiceProvider
             ->hasRoute('web')
             ->hasMigrations([
                 'create_mixpost_tables',
+                'create_mixpost_user_two_factor_auth_table',
             ])
             ->hasCommands([
                 ExchangeXTokensCommand::class,
