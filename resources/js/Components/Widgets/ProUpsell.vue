@@ -1,5 +1,6 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
+import useHiddenForDays from '@/Composables/useHiddenForDays'
 import Panel from '@/Components/Surface/Panel.vue'
 import PureButton from '@/Components/Button/PureButton.vue'
 import ProLabel from '@/Components/Pro/ProLabel.vue'
@@ -20,29 +21,8 @@ const props = defineProps({
   }
 })
 
-// Hidden per browser for a month: an offer the user can put away is one they do not learn to resent.
-const STORAGE_KEY = 'mixpost-home-pro-hidden-until'
-const HIDE_DAYS = 30
-
-const readHidden = () => {
-  try {
-    return Number(window.localStorage.getItem(STORAGE_KEY)) > Date.now()
-  } catch {
-    return false
-  }
-}
-
-const isHidden = ref(readHidden())
-
-const hide = () => {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, String(Date.now() + HIDE_DAYS * 24 * 60 * 60 * 1000))
-  } catch {
-    // Without storage the card simply comes back on the next visit.
-  }
-
-  isHidden.value = true
-}
+// Hidden per browser for a month.
+const { isHidden, hide } = useHiddenForDays('mixpost-home-pro-hidden-until', 30)
 
 const pitch = computed(() => {
   const count = props.publishedCount
@@ -73,7 +53,8 @@ const benefits = [
 ]
 </script>
 <template>
-  <Panel v-if="!isHidden">
+  <!-- The same warm surface and soft light as the other "Do more with Pro" cards. -->
+  <Panel v-if="!isHidden" class="surface-navigation! shadow-pro-soft border-transparent!">
     <template #title>
       <span class="inline-flex items-center gap-xs">
         Do more with Mixpost Pro
@@ -91,7 +72,7 @@ const benefits = [
       <div
         v-for="preview in previews"
         :key="preview.title"
-        class="rounded-default border border-border p-s"
+        class="rounded-default border border-border bg-surface p-s"
       >
         <div class="flex items-center justify-between gap-xs">
           <span class="text-sm font-medium">{{ preview.title }}</span>

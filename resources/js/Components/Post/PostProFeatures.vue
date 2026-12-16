@@ -85,7 +85,7 @@ const groups = [
   <!-- The warm surface and the light along its edges are the ones the upgrade modal and the Pro label
        wear, so the panel reads as the place Pro lives rather than as one more settings list. -->
   <div>
-    <div class="rounded-default surface-navigation shadow-pro p-base">
+    <div class="rounded-default surface-navigation shadow-pro-soft p-base">
       <ProFeaturesPanel :groups="groups" placement="editor_panel" :with-heading="false" />
     </div>
   </div>

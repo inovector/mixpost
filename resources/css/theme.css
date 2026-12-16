@@ -284,6 +284,10 @@
   --shadow-pro:
     inset 1px 1px 1.5px 0 rgb(132 233 245 / 0.78), inset 3px 3px 6px 0 rgb(132 233 245 / 0.5),
     inset -1px -1px 5px 0 rgb(255 171 76 / 0.48), inset -5px -3px 10px 0 rgb(255 171 76 / 0.51);
+  /* The same light dimmed, for a Pro card that sits among the page's own content and shouldn't outshine it. */
+  --shadow-pro-soft:
+    inset 1px 1px 1px 0 rgb(132 233 245 / 0.45), inset 2px 2px 4px 0 rgb(132 233 245 / 0.2),
+    inset -1px -1px 3px 0 rgb(255 171 76 / 0.25), inset -3px -2px 6px 0 rgb(255 171 76 / 0.2);
   /* The same light at button size, and brighter on hover, as the site's button does. */
   --shadow-pro-button:
     inset 2px 2px 2.3px 0 rgb(132 233 245 / 0.78), inset 6px 6px 12px 0 rgb(132 233 245 / 0.5),
