@@ -18,13 +18,16 @@ axios.interceptors.response.use(response => response, async error => {
 
     if (status === 419) {
         // Refresh session token
-        const responseCsrfToken = await axios.get('/mixpost/refresh-csrf-token', {
+        const refreshCsrfTokenUrl = route('mixpost.refreshCsrfToken')
+
+        const responseCsrfToken = await axios.get(refreshCsrfTokenUrl, {
             headers: {
                 'Accept': 'text/html',
             },
         })
 
-        const isLoginResponse = responseCsrfToken.request.responseURL.includes('/mixpost/login');
+        // A session that has expired is sent to the login page instead.
+        const isLoginResponse = !responseCsrfToken.request.responseURL.startsWith(refreshCsrfTokenUrl);
 
         if (isLoginResponse) {
             window.location.reload();

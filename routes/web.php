@@ -33,12 +33,16 @@ use Inovector\Mixpost\Http\Controllers\UpdateAuthUserPasswordController;
 use Inovector\Mixpost\Http\Controllers\UpdatePostScheduledAtController;
 use Inovector\Mixpost\Http\Middleware\Auth as MixpostAuthMiddleware;
 use Inovector\Mixpost\Http\Middleware\HandleInertiaRequests;
+use Inovector\Mixpost\Util;
 
-Route::middleware([
+$middleware = [
     'web',
     MixpostAuthMiddleware::class,
     HandleInertiaRequests::class,
-])->prefix('mixpost')
+];
+
+Route::middleware($middleware)
+    ->prefix(Util::corePath())
     ->name('mixpost.')
     ->group(function () {
         Route::get('/', DashboardController::class)->name('dashboard');
@@ -134,6 +138,12 @@ Route::middleware([
 
         Route::post('logout', [AuthenticatedController::class, 'destroy'])
             ->name('logout');
+    });
 
+// The callback URLs are registered with the social apps, so they can keep a prefix of their own.
+Route::middleware($middleware)
+    ->prefix(Util::callbackPath())
+    ->name('mixpost.')
+    ->group(function () {
         Route::get('callback/{provider}', CallbackSocialProviderController::class)->name('callbackSocialProvider');
     });

@@ -21,6 +21,7 @@ use Inovector\Mixpost\Events\AccountUnauthorized;
 use Inovector\Mixpost\Exceptions\MixpostExceptionHandler;
 use Inovector\Mixpost\Listeners\HandleAccountImports;
 use Inovector\Mixpost\Listeners\SendAccountUnauthorizedNotification;
+use Inovector\Mixpost\Util;
 use Spatie\LaravelPackageTools\Commands\InstallCommand;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
@@ -73,9 +74,9 @@ class MixpostServiceProvider extends PackageServiceProvider
                     ->askToRunMigrations()
                     ->askToStarRepoOnGitHub('inovector/mixpost')
                     ->endWith(function (InstallCommand $command) {
-                        $appUrl = config('app.url');
+                        $url = rtrim(config('app.url').'/'.Util::corePath(), '/');
 
-                        $command->line("Visit the Mixpost UI at $appUrl/mixpost");
+                        $command->line("Visit the Mixpost UI at $url");
                     });
             });
     }

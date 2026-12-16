@@ -2,6 +2,22 @@
 
 return [
     /*
+     * The path prefix Mixpost registers its routes under.
+     * By default Mixpost is served from the root of the application.
+     * If you install Mixpost into an existing Laravel application, set a prefix
+     * (e.g. `mixpost`) so its routes do not conflict with your own.
+     */
+    'core_path' => env('MIXPOST_CORE_PATH', ''),
+
+    /*
+     * The path prefix Mixpost registers the social provider callback routes under.
+     * Set it if you serve Mixpost from the root, but the callback URLs registered with
+     * your social apps still have to keep a prefix (e.g. `mixpost`).
+     * Leave it empty to follow `core_path`.
+     */
+    'callback_path' => env('MIXPOST_CALLBACK_PATH'),
+
+    /*
     * This option controls the default authentication "guard" for the Mixpost routes
     */
     'auth_guard' => env('MIXPOST_AUTH_GUARD', 'web'),

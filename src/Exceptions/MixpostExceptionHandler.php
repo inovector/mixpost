@@ -34,6 +34,12 @@ class MixpostExceptionHandler extends ExceptionHandler
 
     protected function renderInertiaException($request, $e): Response|JsonResponse|\Symfony\Component\HttpFoundation\Response
     {
+        // A URL no route matched never went through the session middleware, and the Mixpost
+        // error page needs the session, so Laravel renders that error instead.
+        if (! $request->hasSession()) {
+            return parent::render($request, $e);
+        }
+
         $statusCode = $e instanceof HttpExceptionInterface ? $e->getStatusCode() : ($e->status ?? 500);
 
         $shared = (new HandleInertiaRequests)->share($request);
