@@ -213,6 +213,7 @@
   --color-threads: #000000;
   --color-tiktok: #000000;
   --color-tiktok-accent: #fe2c55;
+  --color-tiktok-splash: #25f4ee;
   --color-twitter: #000000;
   --color-youtube: #ff0000;
   /* The plate under a black brand's white mark: black on a light ground, lifted off a dark one. */
@@ -278,6 +279,18 @@
 
   /* Shadows */
   --shadow-card: 0 4px 6px 0 rgb(0 0 0 / 6%);
+  /* Whatever is Pro: a pill lit from inside by cyan and orange, the look of the "Start 7-day trial"
+     button on mixpost.app at the size the site uses for its small badges. */
+  --shadow-pro:
+    inset 1px 1px 1.5px 0 rgb(132 233 245 / 0.78), inset 3px 3px 6px 0 rgb(132 233 245 / 0.5),
+    inset -1px -1px 5px 0 rgb(255 171 76 / 0.48), inset -5px -3px 10px 0 rgb(255 171 76 / 0.51);
+  /* The same light at button size, and brighter on hover, as the site's button does. */
+  --shadow-pro-button:
+    inset 2px 2px 2.3px 0 rgb(132 233 245 / 0.78), inset 6px 6px 12px 0 rgb(132 233 245 / 0.5),
+    inset -2px -2px 13.1px 0 rgb(255 171 76 / 0.48), inset -11px -7px 24.5px 0 rgb(255 171 76 / 0.51);
+  --shadow-pro-button-hover:
+    inset 2px 2px 2.3px 0 rgb(132 233 245 / 0.95), inset 6px 6px 14px 0 rgb(132 233 245 / 0.7),
+    inset -2px -2px 15px 0 rgb(255 171 76 / 0.65), inset -11px -7px 28px 0 rgb(255 171 76 / 0.7);
   --shadow-overlay: 0 8px 8px 0 rgb(0 0 0 / 0.08), 0 16px 24px 0 rgb(0 0 0 / 0.12);
   --shadow-input:
     1px 1px 1px 0 var(--shadow-highlight-color), inset 2px 2px 1px 0 var(--shadow-inset-color);

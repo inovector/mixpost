@@ -16,8 +16,8 @@ const isVisible = computed(() => page.component !== 'Posts/CreateEdit')
 const items = [
   {
     route: 'mixpost.dashboard',
-    component: 'Dashboard',
-    label: 'Dashboard',
+    component: 'Home',
+    label: 'Home',
     icon: HomeIcon
   },
   {

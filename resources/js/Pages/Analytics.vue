@@ -104,7 +104,7 @@ watch(appContext.dashboard_filter, () => {
 })
 </script>
 <template>
-  <Head title="Dashboard" />
+  <Head title="Analytics" />
 
   <SidebarContent v-if="accounts.length" :sidebar-label="account?.name || ''">
     <template #sidebarHeader>
@@ -124,7 +124,7 @@ watch(appContext.dashboard_filter, () => {
       </MenuGroupBody>
     </template>
 
-    <PageHeader title="Dashboard" />
+    <PageHeader title="Analytics" />
 
     <div
       class="sticky top-0 z-10 -mx-base -mt-base px-base h-nav flex items-center justify-between gap-s bg-container-neutral-solid border-b border-border inset-shadow-highlight"
@@ -161,7 +161,7 @@ watch(appContext.dashboard_filter, () => {
   </SidebarContent>
 
   <div v-else class="w-full mx-auto">
-    <PageHeader title="Dashboard" />
+    <PageHeader title="Analytics" />
 
     <div class="row-px row-py">
       <NoAccountsConnected @connect="$inertia.visit(route('mixpost.accounts.index'))" />

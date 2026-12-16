@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Inovector\Mixpost\Http\Controllers\AccountEntitiesController;
 use Inovector\Mixpost\Http\Controllers\AccountsController;
 use Inovector\Mixpost\Http\Controllers\AddAccountController;
+use Inovector\Mixpost\Http\Controllers\AnalyticsController;
 use Inovector\Mixpost\Http\Controllers\Auth\InstallationController;
 use Inovector\Mixpost\Http\Controllers\Auth\LoginController;
 use Inovector\Mixpost\Http\Controllers\Auth\NewPasswordController;
@@ -16,9 +17,9 @@ use Inovector\Mixpost\Http\Controllers\CalendarController;
 use Inovector\Mixpost\Http\Controllers\CallbackSocialProviderController;
 use Inovector\Mixpost\Http\Controllers\ConfirmPasswordController;
 use Inovector\Mixpost\Http\Controllers\CreateMastodonAppController;
-use Inovector\Mixpost\Http\Controllers\DashboardController;
 use Inovector\Mixpost\Http\Controllers\DeletePostsController;
 use Inovector\Mixpost\Http\Controllers\DuplicatePostController;
+use Inovector\Mixpost\Http\Controllers\HomeController;
 use Inovector\Mixpost\Http\Controllers\MediaController;
 use Inovector\Mixpost\Http\Controllers\MediaDownloadExternalController;
 use Inovector\Mixpost\Http\Controllers\MediaFetchGifsController;
@@ -79,7 +80,8 @@ Route::middleware($middleware)
     ->prefix(Util::corePath())
     ->name('mixpost.')
     ->group(function () {
-        Route::get('/', DashboardController::class)->name('dashboard');
+        Route::get('/', HomeController::class)->name('dashboard');
+        Route::get('analytics', AnalyticsController::class)->name('analytics');
         Route::get('reports', ReportsController::class)->name('reports');
 
         Route::prefix('accounts')->name('accounts.')->group(function () {

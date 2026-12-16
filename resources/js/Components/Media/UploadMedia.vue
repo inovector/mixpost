@@ -289,7 +289,7 @@ watch(
     <div
       class="flex flex-wrap items-center justify-center sm:justify-start gap-x-xs sm:gap-x-m gap-y-xs shrink-0 [&>*]:whitespace-nowrap"
     >
-      <UpgradePro v-for="action in proActions" :key="action.key">
+      <UpgradePro v-for="action in proActions" :key="action.key" :placement="`media_upload_${action.key}`">
         <template #trigger>
           <GhostButton
             size="sm"

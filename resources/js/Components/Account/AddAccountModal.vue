@@ -11,6 +11,17 @@ import PrimaryButton from '@/Components/Button/PrimaryButton.vue'
 import TertiaryButton from '@/Components/Button/TertiaryButton.vue'
 import GhostButton from '@/Components/Button/GhostButton.vue'
 import Preloader from '@/Components/Util/Preloader.vue'
+import ProLabel from '@/Components/Pro/ProLabel.vue'
+import UpgradePro from '@/Components/Pro/UpgradePro.vue'
+import InstagramIcon from '@/Icons/Instagram.vue'
+import LinkedinIcon from '@/Icons/Linkedin.vue'
+import TikTokIcon from '@/Icons/TikTok.vue'
+import YoutubeIcon from '@/Icons/Youtube.vue'
+import GBPIcon from '@/Icons/GBP.vue'
+import PinterestIcon from '@/Icons/Pinterest.vue'
+import ThreadsIcon from '@/Icons/Threads.vue'
+import BlueskyIcon from '@/Icons/Bluesky.vue'
+import PixelfedIcon from '@/Icons/Pixelfed.vue'
 import mastodonLogo from '@img/servers/mastodon.png'
 import indiewebLogo from '@img/servers/indieweb.png'
 import fosstodonLogo from '@img/servers/fosstodon.png'
@@ -52,6 +63,20 @@ const catalogue = [
     entity: 'Profile',
     service: 'twitter'
   }
+]
+
+// The networks only Pro connects, most connected first. Picking one, or the Pro label, opens the
+// upgrade modal: this is where someone looks for Instagram and would otherwise find nothing.
+const proNetworks = [
+  { name: 'Instagram', icon: InstagramIcon, colorClass: 'text-instagram' },
+  { name: 'LinkedIn', icon: LinkedinIcon, colorClass: 'text-linkedin' },
+  { name: 'TikTok', icon: TikTokIcon, colorClass: 'text-fg-neutral-primary' },
+  { name: 'YouTube', icon: YoutubeIcon, colorClass: 'text-youtube' },
+  { name: 'Google Business', icon: GBPIcon, colorClass: '' },
+  { name: 'Pinterest', icon: PinterestIcon, colorClass: 'text-pinterest' },
+  { name: 'Threads', icon: ThreadsIcon, colorClass: 'text-fg-neutral-primary' },
+  { name: 'Bluesky', icon: BlueskyIcon, colorClass: 'text-bluesky' },
+  { name: 'Pixelfed', icon: PixelfedIcon, colorClass: 'text-pixelfed' }
 ]
 
 const providers = computed(() => {
@@ -179,6 +204,33 @@ watch(
             </span>
           </GhostButton>
         </div>
+
+        <UpgradePro placement="add_account">
+          <template #trigger>
+            <div class="mt-xs flex items-center gap-xs">
+              <span class="text-sm font-medium text-fg-neutral-primary">More networks with Mixpost Pro</span>
+              <ProLabel class="cursor-pointer" />
+            </div>
+
+            <div class="mt-s grid grid-cols-3 sm:grid-cols-5 gap-xs">
+              <span
+                v-for="network in proNetworks"
+                :key="network.name"
+                class="group flex flex-col items-center gap-xxs px-xxs py-s rounded-default cursor-pointer transition-colors ease-in-out duration-200 hover:bg-container-secondary-hover"
+              >
+                <component
+                  :is="network.icon"
+                  :class="network.colorClass"
+                  class="size-6! opacity-60 grayscale-[40%] transition ease-in-out duration-200 group-hover:opacity-100 group-hover:grayscale-0"
+                  aria-hidden="true"
+                />
+                <span class="text-xs font-medium text-fg-neutral-secondary text-center group-hover:text-fg-neutral-primary">
+                  {{ network.name }}
+                </span>
+              </span>
+            </div>
+          </template>
+        </UpgradePro>
       </template>
 
       <template v-else>

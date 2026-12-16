@@ -165,7 +165,7 @@ const accounts = computed(() => {
       />
 
       <template v-if="editAllowed">
-        <UpgradePro>
+        <UpgradePro placement="composer_queue">
           <template #trigger>
             <SecondaryButton
               :hidden-text-on-small-screen="true"

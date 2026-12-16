@@ -8,6 +8,10 @@ defineProps({
         type: String,
         required: true
     },
+    placement: {
+        type: String,
+        default: 'unknown'
+    },
     showLabelHover: {
         type: Boolean,
         default: true
@@ -16,7 +20,7 @@ defineProps({
 </script>
 <template>
   <div class="relative group">
-    <UpgradePro>
+    <UpgradePro :placement="placement">
       <template #trigger>
         <GhostButton v-tooltip="tooltip" size="xs" class="text-fg-neutral-tertiary!">
           <template #icon>

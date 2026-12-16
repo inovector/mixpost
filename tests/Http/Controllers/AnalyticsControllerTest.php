@@ -9,14 +9,14 @@ beforeEach(function () {
     Account::factory()->count(3)->create();
 });
 
-test('render dashboard page', function () {
+test('render analytics page', function () {
     $this->actingAs(test()->user);
 
     $this->publishAssets();
 
-    $this->get(route('mixpost.dashboard'))
+    $this->get(route('mixpost.analytics'))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Dashboard')
+            ->component('Analytics')
             ->has('accounts', 3)
         );
 });

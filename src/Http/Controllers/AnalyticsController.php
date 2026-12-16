@@ -8,11 +8,11 @@ use Inertia\Response;
 use Inovector\Mixpost\Http\Resources\AccountResource;
 use Inovector\Mixpost\Models\Account;
 
-class DashboardController extends Controller
+class AnalyticsController extends Controller
 {
     public function __invoke(): Response
     {
-        return Inertia::render('Dashboard', [
+        return Inertia::render('Analytics', [
             'accounts' => fn () => AccountResource::collection(Account::oldest()->get())->resolve(),
         ]);
     }

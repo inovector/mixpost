@@ -27,7 +27,7 @@ const proViews = [
         Home
       </MenuItem>
 
-      <UpgradePro v-for="view in proViews" :key="view.key">
+      <UpgradePro v-for="view in proViews" :key="view.key" :placement="`media_${view.key}`">
         <template #trigger>
           <MenuItem class="w-full">
             <template #icon>
@@ -48,7 +48,7 @@ const proViews = [
         <ProLabel :with-title="false" padding-class="p-[1px]" />
       </MenuGroupHeader>
 
-      <UpgradePro>
+      <UpgradePro placement="media_new_folder">
         <template #trigger>
           <PureButton
             v-tooltip="'New folder'"

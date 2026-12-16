@@ -14,7 +14,7 @@ import ArrowLeft from '@/Icons/ArrowLeftMini.vue'
     </span>
 
     <GhostButtonLink
-      v-tooltip.bottom="'Back to dashboard'"
+      v-tooltip.bottom="'Back to home'"
       :href="route('mixpost.dashboard')"
       size="xs"
       class="absolute! inset-0 justify-center opacity-0 group-hover/sidebar:opacity-100 group-focus-within/logo:opacity-100 pointer-coarse:opacity-100"

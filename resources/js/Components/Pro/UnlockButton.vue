@@ -1,17 +1,25 @@
 <script setup>
-import PrimaryButton from "../Button/PrimaryButton.vue";
-import LockOpen from "../../Icons/LockOpen.vue";
+import { computed } from 'vue'
+import PrimaryButton from '../Button/PrimaryButton.vue'
+import ProStar from '../../Icons/ProStar.vue'
+import { UPSELL_CAMPAIGN, UPSELL_SURFACE, upsellUrl } from '@/Constants/Upsell'
+
+const props = defineProps({
+  placement: {
+    type: String,
+    default: 'unknown'
+  }
+})
+
+const href = computed(() =>
+  upsellUrl(UPSELL_CAMPAIGN.UPGRADE_PRO, props.placement, UPSELL_SURFACE.MODAL)
+)
 </script>
 <template>
-  <PrimaryButton
-    href="https://mixpost.app/pricing?utm_medium=software&utm_source=mixpost&utm_campaign=ad_upgrade"
-    native
-    target="_blank"
-    class="w-full justify-center mt-base"
-  >
+  <PrimaryButton :href="href" native target="_blank" class="w-full justify-center mt-base">
     <template #icon>
-      <LockOpen />
+      <ProStar />
     </template>
-    Unlock with Mixpost Pro
+    Get Mixpost Pro
   </PrimaryButton>
 </template>

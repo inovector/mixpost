@@ -208,19 +208,19 @@ const {insertEmoji, focusEditor} = useEditor();
                 @close="focusEditor({ editorId: 'postEditor' })"
               />
 
-              <ProEditorButton tooltip="Open Hashtag Manager">
+              <ProEditorButton tooltip="Open Hashtag Manager" placement="editor_hashtags">
                 <Hashtag />
               </ProEditorButton>
 
-              <ProEditorButton tooltip="Open Variable Manager">
+              <ProEditorButton tooltip="Open Variable Manager" placement="editor_variables">
                 <Variable />
               </ProEditorButton>
 
-              <ProEditorButton tooltip="Open Template Manager">
+              <ProEditorButton tooltip="Open Template Manager" placement="editor_templates">
                 <RectangleGroup />
               </ProEditorButton>
 
-              <ProEditorButton tooltip="AI Assistant">
+              <ProEditorButton tooltip="AI Assistant" placement="editor_ai">
                 <Sparkles />
               </ProEditorButton>
             </Flex>
@@ -233,7 +233,7 @@ const {insertEmoji, focusEditor} = useEditor();
                 :active-content="index"
               />
 
-              <ProEditorButton tooltip="Add first comment">
+              <ProEditorButton tooltip="Add first comment" placement="editor_first_comment">
                 <Plus />
               </ProEditorButton>
             </Flex>
