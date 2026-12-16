@@ -94,31 +94,35 @@ Route::middleware([
             Route::delete('{tag}', [TagsController::class, 'destroy'])->name('delete');
         });
 
-        Route::prefix('settings')->name('settings.')->group(function () {
-            Route::get('/', [SettingsController::class, 'index'])->name('index');
-            Route::put('/', [SettingsController::class, 'update'])->name('update');
-        });
-
-        Route::prefix('services')->name('services.')->group(function () {
-            Route::get('/', [ServicesController::class, 'index'])->name('index');
-            Route::put('{service}', [ServicesController::class, 'update'])->name('update');
-
-            Route::post('create-mastodon-app', CreateMastodonAppController::class)->name('createMastodonApp');
-        });
-
         Route::prefix('profile')->name('profile.')->group(function () {
             Route::get('/', [ProfileController::class, 'index'])->name('index');
             Route::put('user', UpdateAuthUserController::class)->name('updateUser');
             Route::put('password', UpdateAuthUserPasswordController::class)->name('updatePassword');
         });
 
-        Route::prefix('system')->name('system.')->group(function () {
-            Route::get('status', SystemStatusController::class)->name('status');
+        Route::prefix('admin')->group(function () {
+            Route::get('/', fn () => redirect()->route('mixpost.services.index'))->name('admin');
 
-            Route::prefix('logs')->name('logs.')->group(function () {
-                Route::get('/', [SystemLogsController::class, 'index'])->name('index');
-                Route::get('download', [SystemLogsController::class, 'download'])->name('download');
-                Route::delete('clear', [SystemLogsController::class, 'clear'])->name('clear');
+            Route::prefix('settings')->name('settings.')->group(function () {
+                Route::get('/', [SettingsController::class, 'index'])->name('index');
+                Route::put('/', [SettingsController::class, 'update'])->name('update');
+            });
+
+            Route::prefix('services')->name('services.')->group(function () {
+                Route::get('/', [ServicesController::class, 'index'])->name('index');
+                Route::put('{service}', [ServicesController::class, 'update'])->name('update');
+
+                Route::post('create-mastodon-app', CreateMastodonAppController::class)->name('createMastodonApp');
+            });
+
+            Route::prefix('system')->name('system.')->group(function () {
+                Route::get('status', SystemStatusController::class)->name('status');
+
+                Route::prefix('logs')->name('logs.')->group(function () {
+                    Route::get('/', [SystemLogsController::class, 'index'])->name('index');
+                    Route::get('download', [SystemLogsController::class, 'download'])->name('download');
+                    Route::delete('clear', [SystemLogsController::class, 'clear'])->name('clear');
+                });
             });
         });
 
