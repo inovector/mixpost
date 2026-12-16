@@ -16,6 +16,7 @@ use Inovector\Mixpost\Commands\ProcessMetrics;
 use Inovector\Mixpost\Commands\PruneTemporaryDirectory;
 use Inovector\Mixpost\Commands\PublishAssetsCommand;
 use Inovector\Mixpost\Commands\RunScheduledPosts;
+use Inovector\Mixpost\Commands\UpgradeDatabaseCommand;
 use Inovector\Mixpost\Events\AccountAdded;
 use Inovector\Mixpost\Events\AccountUnauthorized;
 use Inovector\Mixpost\Exceptions\MixpostExceptionHandler;
@@ -40,13 +41,10 @@ class MixpostServiceProvider extends PackageServiceProvider
             ->hasConfigFile()
             ->hasViews()
             ->hasRoute('web')
-            ->hasMigrations([
-                'create_mixpost_tables',
-                'create_mixpost_user_two_factor_auth_table',
-            ])
             ->hasCommands([
                 ExchangeXTokensCommand::class,
                 PublishAssetsCommand::class,
+                UpgradeDatabaseCommand::class,
                 CreateMastodonApp::class,
                 ClearSettingsCache::class,
                 ClearServicesCache::class,
@@ -99,6 +97,8 @@ class MixpostServiceProvider extends PackageServiceProvider
 
     public function packageBooted()
     {
+        $this->registerMigrationPublishing();
+
         $this->bootEvents();
 
         $this->registerExceptionHandler();
@@ -106,6 +106,27 @@ class MixpostServiceProvider extends PackageServiceProvider
         Gate::define('viewMixpost', function () {
             return true;
         });
+    }
+
+    protected function registerMigrationPublishing(): void
+    {
+        if (! $this->app->runningInConsole()) {
+            return;
+        }
+
+        $this->publishes([
+            $this->package->basePath('/../database/migrations/create_mixpost_tables.php') => $this->publishedMigrationPath(),
+        ], 'mixpost-migrations');
+    }
+
+    protected function publishedMigrationPath(): string
+    {
+        // Reuse the file published by an older version, whatever timestamp it was stamped with
+        foreach (glob(database_path('migrations/*_create_mixpost_tables.php')) as $existingMigration) {
+            return $existingMigration;
+        }
+
+        return database_path('migrations/2023_08_28_172611_create_mixpost_tables.php');
     }
 
     protected function bootEvents(): void

@@ -18,6 +18,13 @@ return [
     'callback_path' => env('MIXPOST_CALLBACK_PATH'),
 
     /*
+     * On a fresh install, the `create_mixpost_tables` migration already produces the final schema,
+     * so the upgrade migrations are marked as executed without being run.
+     * Disable this if you want `mixpost:upgrade-database` to run them anyway.
+     */
+    'auto_mark_upgrade_migrations' => true,
+
+    /*
     * This option controls the default authentication "guard" for the Mixpost routes
     */
     'auth_guard' => env('MIXPOST_AUTH_GUARD', 'web'),
