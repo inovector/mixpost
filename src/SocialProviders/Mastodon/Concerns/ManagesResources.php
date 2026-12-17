@@ -89,8 +89,8 @@ trait ManagesResources
                 return $this->response(SocialProviderResponseStatus::ERROR, ['upload_failed']);
             }
 
-            if ($response->url) {
-                // Asynchronous processing
+            if (! $response->url) {
+                // Asynchronous processing: Mastodon returns 202 with url null until the file is processed
                 Util::performTaskWithDelay(function () use ($response) {
                     $media = $this->getMedia($response->id());
 
