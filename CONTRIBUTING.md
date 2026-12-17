@@ -14,7 +14,7 @@ This repository is only for Mixpost Lite, the free edition. For help with Mixpos
 
 ## Pull requests with code
 
-We do not accept pull requests with code, and they are closed automatically.
+We do not accept pull requests with code, so only our team can open them here.
 
 The Lite edition shares its code with the Pro and Enterprise editions of Mixpost, which are sold under a commercial license. To keep that possible, every line in this repository has to be written by our team. Accepting outside code would require a contributor agreement from every author, and we prefer to keep things simple for everyone.
 
