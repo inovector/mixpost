@@ -1,17 +1,19 @@
 {
     "name": "inovector/mixpost",
-    "description": "Self-hosted social media management software.",
+    "description": "Open source, self-hosted social media management and scheduler. Publish to Facebook, X, Mastodon, Bluesky and Pixelfed from your own server.",
     "keywords": [
-        "social-media-management",
-        "content-scheduling",
-        "social-platform-integration",
-        "calendar-scheduling",
+        "open-source",
         "self-hosted",
-        "open-sourced",
-        "mixpost"
+        "social-media-scheduler",
+        "social-media-management",
+        "mastodon",
+        "bluesky",
+        "pixelfed",
+        "fediverse",
+        "hootsuite-alternative"
     ],
     "homepage": "https://github.com/inovector/mixpost",
-    "license": "MIT",
+    "license": "AGPL-3.0-or-later",
     "authors": [
         {
             "name": "Dima Botezatu",
