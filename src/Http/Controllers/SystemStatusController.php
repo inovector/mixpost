@@ -3,6 +3,7 @@
 namespace Inovector\Mixpost\Http\Controllers;
 
 use Composer\InstalledVersions;
+use DateTimeInterface;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Carbon;
@@ -47,7 +48,13 @@ class SystemStatusController extends Controller
 
     protected function getLastScheduleRun(): array
     {
-        $lastScheduleRun = Cache::get('mixpost-last-schedule-run');
+        $lastScheduleRun = match (true) {
+            is_int($value = Cache::get('mixpost-last-schedule-run')) => Carbon::createFromTimestamp($value, 'UTC'),
+            // Written as a Carbon object by older versions.
+            $value instanceof DateTimeInterface => $value,
+            // Missing, or an object the cache could not unserialize (__PHP_Incomplete_Class).
+            default => null,
+        };
 
         if (! $lastScheduleRun) {
             return [
