@@ -1,0 +1,20 @@
+name: Docker image
+
+# Builds and publishes the inovector/mixpost Docker image for each release,
+# with the workflow in inovector/mixpost-docker.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  docker-image:
+    if: ${{ !github.event.release.prerelease }}
+    uses: inovector/mixpost-docker/.github/workflows/build-image.yml@main
+    with:
+      version: ${{ github.event.release.tag_name }}
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
