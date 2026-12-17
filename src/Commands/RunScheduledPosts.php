@@ -18,7 +18,9 @@ class RunScheduledPosts extends Command
 
     public function handle(): int
     {
-        Cache::put('mixpost-last-schedule-run', Carbon::now('utc'));
+        // Store a timestamp, not a Carbon object: apps with cache.serializable_classes = false
+        // (the Laravel 13 default) can't unserialize objects from the cache.
+        Cache::put('mixpost-last-schedule-run', Carbon::now('UTC')->getTimestamp());
 
         Post::with('accounts')
             ->where('status', PostStatus::SCHEDULED->value)
