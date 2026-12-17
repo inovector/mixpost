@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Using Mixpost Pro, Enterprise or Cloud?
+    url: https://mixpost.app?utm_source=github&utm_medium=issues&utm_campaign=support_chat&utm_content=lite_repo
+    about: This repository is only for Mixpost Lite. Write to us in the chat on mixpost.app (bottom-right corner) and we will help you there.
   - name: Report a security issue
     url: https://github.com/inovector/mixpost/security/policy
     about: Learn how to notify us for sensitive bugs

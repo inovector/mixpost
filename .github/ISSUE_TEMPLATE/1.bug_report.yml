@@ -1,7 +1,17 @@
 name: Bug Report
-description: If something isn't working as expected
+description: Something isn't working as expected in Mixpost Lite
 labels: bug
 body:
+  - type: markdown
+    attributes:
+      value: |
+        **This repository is only for Mixpost Lite**, the free edition. If you use Mixpost Pro, Enterprise or Cloud, do not open an issue here: write to us in the chat on [mixpost.app](https://mixpost.app?utm_source=github&utm_medium=issues&utm_campaign=support_chat&utm_content=lite_repo) (bottom-right corner).
+  - type: checkboxes
+    attributes:
+      label: Edition
+      options:
+        - label: I use Mixpost Lite, the free edition from this repository, not Mixpost Pro, Enterprise or Cloud.
+          required: true
   - type: markdown
     attributes:
       value: |

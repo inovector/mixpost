@@ -2,6 +2,10 @@
 
 Thank you for wanting to help. Here is how contributions work in this repository.
 
+## Using Mixpost Pro, Enterprise or Cloud?
+
+This repository is only for Mixpost Lite, the free edition. For help with Mixpost Pro, Enterprise or Cloud, write to us in the chat on [mixpost.app](https://mixpost.app?utm_source=github&utm_medium=contributing&utm_campaign=support_chat&utm_content=lite_repo) (bottom-right corner), not in a GitHub issue.
+
 ## What we welcome
 
 - **Bug reports.** Open an [issue](../../issues/new/choose) with the steps to reproduce, your Mixpost version and how you installed it (Docker or PHP).
