@@ -2,6 +2,53 @@
 
 All notable changes to `mixpost` will be documented in this file.
 
+## 3.0.0 - 2026-12-17
+
+**Added**
+
+- Bluesky and Pixelfed
+- A Home page
+- Dark mode
+- Login, installation and two-factor authentication, so Mixpost Lite no longer needs a separate auth package
+- An analytics address and an overview for each account
+- Reschedule a post from the calendar
+- Zoom, rename and delete single media files
+- A page in the app that walks through upgrading, for Docker and manual setups
+- `mixpost:upgrade-database`, which upgrades a 2.x database. Fresh installs skip it.
+- Laravel 13 support
+
+**Changed**
+
+- New design across the app
+- Preferences moved to My Settings
+- Social Accounts is now Accounts
+- X connects with OAuth 2.0
+- Mastodon posts publish as public and open to quotes by anyone
+- Post now starts publishing right away
+- GIF search uses Giphy instead of Tenor
+- Redesigned media library uploader
+- Mixpost serves at `/` by default, and the route prefix is configurable. The admin console is under `/admin`.
+- Licensed under AGPL-3.0
+
+**Removed**
+
+- Facebook groups. Their accounts and data are removed when the database is upgraded.
+
+**Fixed**
+
+- Daily metrics that were never updated
+- Only supported Facebook API versions are offered
+- Clicks on the day number row in the calendar month view reach the add post button
+
+**Requirements**
+
+- PHP 8.3 or newer
+- Laravel 12 or 13
+
+**Upgrading from 2.x**
+
+Back up your database, then follow the [update guide](https://docs.mixpost.app/lite/updating/). With Docker, pull the new image and restart: the container upgrades the database on start.
+
 ## 2.6.0 - 2026-03-16
 
 **Added**
