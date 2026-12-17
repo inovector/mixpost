@@ -1,0 +1,1 @@
+import{A as e,R as t,Rt as n,b as r,bt as i,y as a}from"./_plugin-vue_export-helper-CmJ_Uqu8.js";i(),e();var o={key:0,class:`text-fg-error text-sm`},s={__name:`Error`,props:{message:{type:String,default:``}},setup(e){return(i,s)=>e.message?(t(),r(`p`,o,n(e.message),1)):a(``,!0)}};export{s as t};

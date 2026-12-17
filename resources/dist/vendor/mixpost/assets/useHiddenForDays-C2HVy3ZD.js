@@ -1,0 +1,1 @@
+import{ct as e,rt as t}from"./_plugin-vue_export-helper-CmJ_Uqu8.js";t();var n=(t,n)=>{let r=e((()=>{try{return Number(window.localStorage.getItem(t))>Date.now()}catch{return!1}})());return{isHidden:r,hide:()=>{try{window.localStorage.setItem(t,String(Date.now()+n*24*60*60*1e3))}catch{}r.value=!0}}};export{n as t};

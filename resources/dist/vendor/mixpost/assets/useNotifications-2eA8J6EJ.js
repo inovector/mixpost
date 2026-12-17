@@ -1,0 +1,3 @@
+import{t as e}from"./emitter-B2PNRAQn.js";var t=e=>Object.values(e).map(e=>Array.isArray(e)?e.join(`
+`):e).join(`
+`),n=()=>({notify:(n,r,i,{group:a=null}={})=>{typeof r!=`object`||!r?e.emit(`notify`,{variant:n,message:r,button:i,group:a}):axios.isAxiosError(r)?(r.response?.status===422&&e.emit(`notify`,{variant:n,message:t(r.response.data.errors),button:i}),r.response?.status===500&&e.emit(`notify`,{variant:n,message:r.message,button:i})):e.emit(`notify`,{variant:n,message:t(r),button:i,group:a})}});export{n as t};

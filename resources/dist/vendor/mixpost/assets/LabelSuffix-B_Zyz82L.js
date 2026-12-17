@@ -1,0 +1,1 @@
+import{A as e,Nt as t,R as n,U as r,b as i,bt as a}from"./_plugin-vue_export-helper-CmJ_Uqu8.js";e(),a();var o={__name:`LabelSuffix`,props:{danger:{type:Boolean,default:!1}},setup(e){return(a,o)=>(n(),i(`span`,{class:t([{"text-fg-error":e.danger,"text-fg-neutral-secondary":!e.danger},`font-normal`])},[r(a.$slots,`default`)],2))}};export{o as t};
