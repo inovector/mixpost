@@ -11,6 +11,7 @@ use Inovector\Mixpost\Concerns\Model\HasUuid;
 use Inovector\Mixpost\Events\AccountUnauthorized;
 use Inovector\Mixpost\Facades\SocialProviderManager;
 use Inovector\Mixpost\SocialProviders\Mastodon\MastodonProvider;
+use Inovector\Mixpost\SocialProviders\Pixelfed\PixelfedProvider;
 use Inovector\Mixpost\Support\SocialProviderPostConfigs;
 
 class Account extends Model
@@ -104,7 +105,7 @@ class Account extends Model
             return SocialProviderPostConfigs::make()->jsonSerialize();
         }
 
-        return $provider::postConfigs()->jsonSerialize();
+        return $provider::postConfigs($this->data ?? [])->jsonSerialize();
     }
 
     public function isServiceActive(): bool
@@ -113,7 +114,7 @@ class Account extends Model
             return false;
         }
 
-        if ($this->getProviderClass() === MastodonProvider::class) {
+        if (in_array($this->getProviderClass(), [MastodonProvider::class, PixelfedProvider::class])) {
             return true;
         }
 
@@ -138,6 +139,12 @@ class Account extends Model
         if ($dispatchEvent) {
             AccountUnauthorized::dispatch($this);
         }
+    }
+
+    public function updateAccessToken(array $data): void
+    {
+        $this->access_token = $data;
+        $this->save();
     }
 
     public function setAuthorized(): void

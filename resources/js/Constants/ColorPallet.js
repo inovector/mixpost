@@ -1,36 +1,41 @@
+// Label colours. Each is deep enough to read at 3:1 against the page on the light appearance
+// (WCAG 1.4.11 for a mark that carries meaning), so a pale yellow or lime dot does not vanish.
 export const COLOR_PALLET = {
-    'slate-400': '#94a3b8',
-    'stone-400': '#a8a29e',
-    'gray-900': '#111827',
-    'red-500': '#ef4444',
-    "red-600": "#e11923",
-    'orange-400': '#fb923c',
-    'orange-700': '#c2410c',
-    'amber-400': '#fbbf24',
-    'yellow-400': '#facc15',
-    'lime-400': '#a3e635',
-    'green-400': '#4ade80',
-    'emerald-400': '#34d399',
-    'teal-400': '#2dd4bf',
-    'cyan-400': '#22d3ee',
-    'cyan-600': '#0891b2',
-    'sky-400': '#38bdf8',
-    'sky-700': '#0369a1',
-    'blue-400': '#60a5fa',
-    'indigo-400': '#818cf8',
-    'violet-400': '#a78bfa',
-    'purple-400': '#c084fc',
-    'fuchsia-400': '#e879f9',
-    'pink-400': '#f472b6',
-    'rose-400': '#fb7185',
+  'slate-500': '#64748b',
+  'stone-500': '#78716c',
+  'gray-900': '#111827',
+  'red-500': '#ef4444',
+  'red-700': '#b91c1c',
+  'orange-600': '#ea580c',
+  'orange-700': '#c2410c',
+  'amber-700': '#b45309',
+  'yellow-700': '#a16207',
+  'lime-700': '#4d7c0f',
+  'green-700': '#15803d',
+  'emerald-600': '#059669',
+  'teal-600': '#0d9488',
+  'cyan-600': '#0891b2',
+  'cyan-800': '#155e75',
+  'sky-600': '#0284c7',
+  'sky-700': '#0369a1',
+  'blue-500': '#3b82f6',
+  'indigo-500': '#6366f1',
+  'violet-500': '#8b5cf6',
+  'purple-500': '#a855f7',
+  'fuchsia-500': '#d946ef',
+  'pink-500': '#ec4899',
+  'rose-500': '#f43f5e'
 }
 
+export const colorDark = '#0f172a'
+export const colorLight = '#f8fafc'
+
 export const COLOR_PALLET_LIST = () => {
-    let array = [];
+  const array = []
 
-    for (const color in COLOR_PALLET) {
-        array.push(COLOR_PALLET[color]);
-    }
+  for (const color in COLOR_PALLET) {
+    array.push(COLOR_PALLET[color])
+  }
 
-    return array;
+  return array
 }

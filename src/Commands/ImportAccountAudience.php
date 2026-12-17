@@ -4,8 +4,10 @@ namespace Inovector\Mixpost\Commands;
 
 use Illuminate\Console\Command;
 use Inovector\Mixpost\Concerns\AccountsOption;
+use Inovector\Mixpost\SocialProviders\Bluesky\Jobs\ImportBlueskyFollowersJob;
 use Inovector\Mixpost\SocialProviders\Mastodon\Jobs\ImportMastodonFollowersJob;
 use Inovector\Mixpost\SocialProviders\Meta\Jobs\ImportFacebookPageFollowersJob;
+use Inovector\Mixpost\SocialProviders\Pixelfed\Jobs\ImportPixelfedFollowersJob;
 use Inovector\Mixpost\SocialProviders\Twitter\Jobs\ImportTwitterFollowersJob;
 
 class ImportAccountAudience extends Command
@@ -23,6 +25,8 @@ class ImportAccountAudience extends Command
                 'twitter' => ImportTwitterFollowersJob::class,
                 'facebook_page' => ImportFacebookPageFollowersJob::class,
                 'mastodon' => ImportMastodonFollowersJob::class,
+                'pixelfed' => ImportPixelfedFollowersJob::class,
+                'bluesky' => ImportBlueskyFollowersJob::class,
                 default => null,
             };
 

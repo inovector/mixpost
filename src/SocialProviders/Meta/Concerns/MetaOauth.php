@@ -34,6 +34,14 @@ trait MetaOauth
             'fb_exchange_token' => $shortLivedAccessToken ?: $this->getAccessToken()['access_token'],
         ];
 
-        return $this->getHttpClient()::post("$this->apiUrl/$this->apiVersion/oauth/access_token", $params)->json();
+        $response = $this->getHttpClient()::post("$this->apiUrl/$this->apiVersion/oauth/access_token", $params)->json();
+
+        if (isset($response['error'])) {
+            return [
+                'error' => $response['error']['message'] ?? 'Could not get a long-lived access token.',
+            ];
+        }
+
+        return $response;
     }
 }

@@ -1,31 +1,41 @@
 <script setup>
-import useButtonSize from "@/Composables/useButtonSize"
-import CircleLoadingIcon from "@/Icons/CircleLoading.vue"
+import ButtonCore from '@/Components/Button/ButtonCore.vue'
 
-const props = defineProps({
-    type: {
-        type: String,
-        default: 'button',
-    },
-    size: {
-        type: String,
-        default: 'lg'
-    },
-    isLoading: {
-        type: Boolean,
-        default: false,
-    }
-});
-
-const {sizeClass} = useButtonSize(props.size);
+defineProps({
+  type: {
+    type: String,
+    default: 'button'
+  },
+  size: {
+    type: String
+  },
+  isLoading: {
+    type: Boolean,
+    default: false
+  },
+  hiddenTextOnSmallScreen: {
+    type: Boolean,
+    default: false
+  }
+})
 </script>
 
 <template>
-    <button :type="type" :class="sizeClass"
-            class="relative inline-flex items-center bg-red-500 border border-transparent rounded-md font-medium text-xs text-white uppercase tracking-widest hover:bg-red-700 active:bg-red-700 focus:border-red-700 focus:shadow-outline-red disabled:bg-red-400 disabled:cursor-not-allowed transition ease-in-out duration-200">
-        <slot/>
-        <span v-if="isLoading" class="absolute left-0 top-0 flex justify-center items-center w-full h-full bg-red-500">
-             <CircleLoadingIcon class="animate-spin text-white"/>
-        </span>
-    </button>
+  <ButtonCore
+    :type="type"
+    :size="size"
+    :is-loading="isLoading"
+    :hidden-text-on-small-screen="hiddenTextOnSmallScreen"
+    loading-class="bg-danger"
+    loading-color-class="text-white"
+    class="bg-danger border border-transparent text-white hover:bg-danger-hover active:bg-danger-active focus:outline-hidden focus-visible:bg-danger-hover focus-visible:shadow-focus disabled:bg-danger-muted disabled:text-fg-neutral-secondary disabled:cursor-not-allowed"
+  >
+    <template v-if="$slots.icon" #icon>
+      <slot name="icon" />
+    </template>
+
+    <template v-if="$slots.default" #default>
+      <slot />
+    </template>
+  </ButtonCore>
 </template>

@@ -1,80 +1,111 @@
 <script setup>
-import {computed} from "vue";
-import useProviderClassesColor from "@/Composables/useProviderClassesColor";
-import ProviderIcon from "@/Components/Account/ProviderIcon.vue";
-import ExclamationCircleIcon from "@/Icons/ExclamationCircle.vue";
+import { computed } from 'vue'
+import { providerAppearance } from '@/Constants/ProviderAppearance'
+import ProviderIcon from '@/Components/Account/ProviderIcon.vue'
+import Dropdown from '@/Components/Dropdown/Dropdown.vue'
+import ExclamationCircleIcon from '@/Icons/ExclamationCircle.vue'
+import Avatar from '../DataDisplay/Avatar.vue'
 
 const props = defineProps({
-    imgUrl: {
-        type: [String, null],
-        required: true,
-    },
-    provider: {
-        type: String,
-        required: true,
-    },
-    active: {
-        type: Boolean,
-        default: false
-    },
-    size: {
-        type: String,
-        default: 'md'
-    },
-    warningMessage: {
-        type: String,
-        default: ''
-    }
+  imgUrl: {
+    type: [String, null],
+    required: true
+  },
+  provider: {
+    type: String,
+    required: true
+  },
+  name: {
+    type: String,
+    required: true
+  },
+  active: {
+    type: Boolean,
+    default: false
+  },
+  size: {
+    type: String,
+    default: 'sm'
+  },
+  warningMessage: {
+    type: String,
+    default: ''
+  }
 })
 
-const {borderClasses, activeBgClasses} = useProviderClassesColor(props.provider);
+const badgeClasses = computed(() => {
+  const { badge, ring } = providerAppearance(props.provider)
 
-const border = computed(() => {
-    if (!props.active) {
-        return 'border-stone-600';
-    }
+  return [badge, ring || 'inset-ring-white/60']
+})
 
-    return borderClasses.value;
-});
+// One row per size. The component's box is the avatar itself, and the badge rides its corner
+// without taking any layout space: its centre sits at the same point of the avatar at every size
+// — 94% across and 83% down — so a bigger plate only grows around it. Its padding is the only knob
+// for the glyph, which stretches to fill the plate; it keeps the glyph below the square inscribed
+// in the round plate (~70% of its size), so square logos clear the circle.
+const sizes = {
+  sm: { avatar: 'size-9', badge: 'size-6 p-1.25 -bottom-1.5 -inset-e-2.5', warning: 'size-3' },
+  lg: { avatar: 'size-18', badge: 'size-8 p-1.75 -bottom-1 -inset-e-3', warning: 'size-4' }
+}
 
-const sizeImgClasses = computed(() => {
-    return {
-        'md': 'w-10 h-10',
-        'lg': 'w-16 h-16'
-    }[props.size];
-});
+const sizeClasses = computed(() => sizes[props.size] || sizes.sm)
 
-const iconWrapperClasses = computed(() => {
-    return {
-        'md': 'w-5 h-5 -mb-11 -mr-5',
-        'lg': 'w-8 h-8 -mb-16 -mr-9'
-    }[props.size];
-});
-
-const iconClasses = computed(() => {
-    return {
-        'md': 'w-4! h-4!'
-    }[props.size];
-});
+const warningClass =
+  'flex items-center justify-center rounded-full bg-danger text-white inset-ring-1 inset-ring-white/60'
 </script>
 <template>
-    <span class="flex items-center justify-center">
-        <span :class="border"
-              class="flex items-center justify-center relative border-2 p-1 rounded-full bg-white">
-            <span :class="[activeBgClasses, sizeImgClasses, {'grayscale': !active}]"
-                  class="inline-flex justify-center items-center shrink-0 rounded-full">
-                <img :src="imgUrl" class="object-cover w-full h-full rounded-full" alt=""/>
-            </span>
-            <span v-if="warningMessage" v-tooltip="warningMessage"
-                  class="flex items-center justify-center rounded-full absolute top-0 -ml-12 bg-orange-500 text-white">
-                <ExclamationCircleIcon :class="iconClasses"/>
-            </span>
-            <span :class="[iconWrapperClasses, {'grayscale': !active}]"
-                  class="flex items-center justify-center absolute bg-white p-md rounded-full">
-                <span>
-                    <ProviderIcon :provider="props.provider"/>
-                </span>
-            </span>
-        </span>
+  <span :class="[sizeClasses.avatar, { grayscale: !active }]" class="relative inline-flex shrink-0">
+    <!-- A photo covers an inset ring painted on the image itself, so the ring rides on top, the
+         same way Avatar draws its own. -->
+    <span
+      v-if="imgUrl"
+      class="size-full rounded-full after:absolute after:inset-0 after:rounded-full after:inset-ring-1 after:inset-ring-border-light-neutral after:pointer-events-none"
+    >
+      <img :src="imgUrl" class="size-full object-cover rounded-full" alt="" />
     </span>
+    <Avatar v-else :name="name" :size="size" fill />
+
+    <!-- Given something to say beyond its one-line message — and a way out — the mark opens it on
+         click instead of only naming the problem on hover. -->
+    <Dropdown
+      v-if="warningMessage && $slots.warning"
+      placement="bottom-start"
+      width-classes="w-72"
+      class="absolute top-0 inset-s-0 flex"
+    >
+      <template #trigger>
+        <button
+          type="button"
+          :aria-label="warningMessage"
+          :class="[sizeClasses.warning, warningClass]"
+          class="cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"
+        >
+          <ExclamationCircleIcon class="size-full" />
+        </button>
+      </template>
+
+      <template #content>
+        <div class="p-s">
+          <slot name="warning" />
+        </div>
+      </template>
+    </Dropdown>
+
+    <span
+      v-else-if="warningMessage"
+      v-tooltip="warningMessage"
+      :class="[sizeClasses.warning, warningClass]"
+      class="absolute top-0 inset-s-0"
+    >
+      <ExclamationCircleIcon class="size-full" />
+    </span>
+
+    <span
+      :class="[sizeClasses.badge, badgeClasses]"
+      class="flex items-center justify-center absolute rounded-full text-white inset-ring-1 [&>svg]:size-full"
+    >
+      <ProviderIcon :provider="provider" inherit-color />
+    </span>
+  </span>
 </template>

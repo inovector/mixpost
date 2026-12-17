@@ -1,37 +1,67 @@
 <script setup>
-import {Head} from '@inertiajs/vue3';
-import PageHeader from "@/Components/DataDisplay/PageHeader.vue";
-import ActionSection from "../Components/Surface/ActionSection.vue";
-import UserAccount from "../Components/Profile/UserAccount.vue";
-import SectionBorder from "../Components/Surface/SectionBorder.vue";
-import Password from "../Components/Profile/Password.vue";
+import { Head, useForm } from '@inertiajs/vue3'
+import PageHeader from '@/Components/DataDisplay/PageHeader.vue'
+import Panel from '@/Components/Surface/Panel.vue'
+import UserAccount from '@/Components/Profile/UserAccount.vue'
+import Preferences from '@/Components/Profile/Preferences.vue'
+import Password from '@/Components/Profile/Password.vue'
+import TwoFactorAuth from '@/Components/Profile/TwoFactorAuth.vue'
+
+const props = defineProps({
+  settings: {
+    type: Object,
+    required: true
+  },
+  timezoneList: {
+    type: Object,
+    required: true
+  },
+  isTwoFactorAuthEnabled: {
+    type: Boolean,
+    default: false
+  }
+})
+
+const form = useForm(props.settings)
 </script>
 <template>
-    <Head title="Edit Profile"/>
+  <Head title="My Settings" />
 
-    <div class="row-py mb-2xl w-full max-w-(--container-5xl) mx-auto">
-        <PageHeader title="Edit Profile"/>
+  <PageHeader title="My Settings" />
 
-        <div class="row-px">
-            <div class="mt-2xl sm:mt-0">
-                <ActionSection>
-                    <template #title>Profile Information</template>
-                    <template #description>Update your account's profile information and email address.</template>
+  <div class="w-full mx-auto row-px row-py">
+    <div class="w-full flex flex-col gap-base">
+      <Panel>
+        <template #title>Profile Information</template>
+        <template #description>Update your account's profile information and email address.</template>
 
-                    <UserAccount/>
-                </ActionSection>
-            </div>
+        <UserAccount />
+      </Panel>
 
-            <SectionBorder/>
+      <Panel>
+        <template #title>My Preferences</template>
+        <template #description>Update your general preferences.</template>
 
-            <div class="mt-2xl sm:mt-0">
-                <ActionSection>
-                    <template #title>Update Password</template>
-                    <template #description>Ensure your account is using a long, random password to stay secure.</template>
+        <Preferences :form="form" :timezone-list="timezoneList" />
+      </Panel>
 
-                    <Password/>
-                </ActionSection>
-            </div>
-        </div>
+      <Panel>
+        <template #title>Update Password</template>
+        <template #description>
+          Ensure your account is using a long, random password to stay secure.
+        </template>
+
+        <Password />
+      </Panel>
+
+      <Panel v-if="isTwoFactorAuthEnabled">
+        <template #title>Two Factor Authentication</template>
+        <template #description>
+          Add a second step to signing in, so a stolen password is not enough to get into your account.
+        </template>
+
+        <TwoFactorAuth />
+      </Panel>
     </div>
+  </div>
 </template>

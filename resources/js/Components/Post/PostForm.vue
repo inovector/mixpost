@@ -6,20 +6,13 @@ import usePostVersions from "@/Composables/usePostVersions";
 import useEditor from "@/Composables/useEditor";
 import Editor from "@/Components/Package/Editor.vue";
 import EmojiPicker from '@/Components/Package/EmojiPicker.vue'
-import Panel from "@/Components/Surface/Panel.vue";
-import Account from "@/Components/Account/Account.vue"
+import AccountPicker from "@/Components/Account/AccountPicker.vue"
 import PostVersionsTab from "@/Components/Post/PostVersionsTab.vue"
-import PostAddMedia from "@/Components/Post/PostAddMedia.vue"
 import PostMedia from "@/Components/Post/PostMedia.vue"
 import PostCharacterCount from "@/Components/Post/PostCharacterCount.vue"
 import Flex from "../Layout/Flex.vue";
-import Plus from "../../Icons/Plus.vue";
-import Hashtag from "../../Icons/Hashtag.vue";
-import Variable from "../../Icons/Variable.vue";
-import RectangleGroup from "../../Icons/RectangleGroup.vue";
-import ProEditorButton from "../Pro/ProEditorButton.vue";
 import PostContentValidator from "./PostContentValidator.vue";
-import Sparkles from "../../Icons/Sparkles.vue";
+import PostFacebookReelHint from "./PostFacebookReelHint.vue";
 
 const props = defineProps({
     form: {
@@ -37,22 +30,6 @@ const {editAllowed} = usePost();
 /**
  * Account
  */
-const selectAccount = (account) => {
-    if (!editAllowed.value) {
-        return;
-    }
-
-    if (props.form.accounts.includes(account)) {
-        props.form.accounts = props.form.accounts.filter(item => item !== account);
-        return;
-    }
-
-    const accounts = clone(props.form.accounts);
-    accounts.push(account);
-
-    props.form.accounts = accounts;
-}
-
 const selectedAccounts = computed(() => {
     return props.accounts.filter(function (account) {
         return isAccountSelected(account);
@@ -73,6 +50,24 @@ const isAccountSelected = (account) => {
 
 const isAccountUnselectable = (account) => {
     return !isAccountSelected(account) && providersWithDisabledSimultaneousPosting.value.includes(account.provider);
+}
+
+const isAccountSelectable = (account) => !isAccountUnselectable(account);
+
+const accountUnselectableReason = (account) => {
+    if (!isAccountUnselectable(account)) {
+        return '';
+    }
+
+    return `${capitalize(account.provider)} does not allow simultaneous posting of identical content to multiple accounts.`;
+}
+
+const applyAccountSelection = (accounts) => {
+    if (!editAllowed.value) {
+        return;
+    }
+
+    props.form.accounts = accounts;
 }
 
 /**
@@ -160,89 +155,75 @@ watch(() => props.form.accounts, () => {
 const {insertEmoji, focusEditor} = useEditor();
 </script>
 <template>
-    <div class="flex flex-wrap items-center gap-sm mb-lg">
-        <template v-for="account in $page.props.accounts" :key="account.id">
-            <button @click="selectAccount(account.id)"
-                    :disabled="isAccountUnselectable(account)">
-                <Account
-                    :provider="account.provider"
-                    :name="account.name"
-                    :img-url="account.image"
-                    :warning-message="isAccountUnselectable(account) ? capitalize(account.provider) + ' does not allow simultaneous posting of identical content to multiple accounts.' : ''"
-                    :active="isAccountSelected(account)"
-                    v-tooltip="account.name"
-                />
-            </button>
+  <AccountPicker
+    :model-value="form.accounts"
+    :accounts="accounts"
+    :disabled="!editAllowed"
+    :is-selectable="isAccountSelectable"
+    :unselectable-reason="accountUnselectableReason"
+    class="mb-m"
+    @update:model-value="applyAccountSelection"
+  />
+
+  <PostVersionsTab
+    v-if="form.accounts.length > 1"
+    :versions="form.versions"
+    :active-version="activeVersion"
+    :accounts="accounts"
+    :selected-accounts="form.accounts"
+    class="mb-m"
+    @add="addVersion"
+    @remove="removeVersion"
+    @select="activeVersion = $event"
+  />
+
+  <div class="flex flex-col gap-xs">
+    <template v-for="(item, index) in content" :key="index">
+      <Editor
+        id="postEditor"
+        :value="item.body"
+        :editable="editAllowed"
+        @update="updateContent(index, 'body', $event)"
+      >
+        <template #default>
+          <PostMedia
+            :media="item.media"
+            @insert="updateContent(index, 'media', [...item.media, ...$event])"
+          />
+
+          <Flex
+            :responsive="false"
+            class="relative justify-between border-t border-border pt-xs mt-m"
+          >
+            <div v-if="!editAllowed" class="top-0 left-0 absolute w-full h-full z-10"></div>
+
+            <Flex :responsive="false" gap="gap-0">
+              <EmojiPicker
+                @selected="insertEmoji({ editorId: 'postEditor', emoji: $event })"
+                @close="focusEditor({ editorId: 'postEditor' })"
+              />
+            </Flex>
+
+            <Flex :responsive="false">
+              <PostCharacterCount
+                :selected-accounts="selectedAccounts"
+                :versions="form.versions"
+                :active-version="activeVersion"
+                :active-content="index"
+              />
+            </Flex>
+          </Flex>
         </template>
-    </div>
+      </Editor>
 
-    <Panel>
-        <PostVersionsTab v-if="form.accounts.length > 1"
-                         @add="addVersion"
-                         @remove="removeVersion"
-                         @select="activeVersion = $event"
-                         :versions="form.versions"
-                         :active-version="activeVersion"
-                         :accounts="$page.props.accounts"
-                         :selected-accounts="form.accounts"
-                         class="mb-sm"/>
+      <PostContentValidator
+        :selected-accounts="selectedAccounts"
+        :active-version="activeVersion"
+        :active-content="index"
+        :versions="form.versions"
+      />
 
-        <template v-for="(item, index) in content" :key="index">
-            <Editor id="postEditor"
-                    :value="item.body"
-                    :editable="editAllowed"
-                    @update="updateContent(index, 'body', $event)">
-                <template #default="props">
-                    <PostMedia :media="item.media"/>
-
-                    <Flex :responsive="false"
-                          class="relative justify-between border-t border-gray-200 pt-md mt-md">
-                        <div v-if="!editAllowed" class="absolute w-full h-full"></div>
-
-                        <Flex :responsive="false">
-                            <EmojiPicker
-                                @selected="insertEmoji({editorId: 'postEditor', emoji: $event})"
-                                @close="focusEditor({editorId: 'postEditor'})"
-                            />
-
-                            <PostAddMedia @insert="updateContent(index, 'media', [...item.media, ...$event])"/>
-
-                            <ProEditorButton tooltip="Open Hashtag Manager">
-                                <Hashtag/>
-                            </ProEditorButton>
-
-                            <ProEditorButton tooltip="Open Variable Manager">
-                                <Variable/>
-                            </ProEditorButton>
-
-                            <ProEditorButton tooltip="Open Template Manager">
-                                <RectangleGroup/>
-                            </ProEditorButton>
-
-                            <ProEditorButton tooltip="AI Assistant">
-                                <Sparkles/>
-                            </ProEditorButton>
-                        </Flex>
-
-                       <Flex>
-                           <PostCharacterCount :selectedAccounts="selectedAccounts"
-                                               :versions="form.versions"
-                                               :activeVersion="activeVersion"
-                                               :activeContent="index"/>
-
-                           <ProEditorButton tooltip="Add first comment">
-                               <Plus/>
-                           </ProEditorButton>
-                       </Flex>
-                    </Flex>
-                </template>
-            </Editor>
-
-            <PostContentValidator
-                :selectedAccounts="selectedAccounts"
-                :activeVersion="activeVersion"
-                :activeContent="index"
-                :versions="form.versions"/>
-        </template>
-    </Panel>
+      <PostFacebookReelHint :selected-accounts="selectedAccounts" :media="item.media" />
+    </template>
+  </div>
 </template>

@@ -2,6 +2,29 @@
 
 return [
     /*
+     * The path prefix Mixpost registers its routes under.
+     * By default Mixpost is served from the root of the application.
+     * If you install Mixpost into an existing Laravel application, set a prefix
+     * (e.g. `mixpost`) so its routes do not conflict with your own.
+     */
+    'core_path' => env('MIXPOST_CORE_PATH', ''),
+
+    /*
+     * The path prefix Mixpost registers the social provider callback routes under.
+     * Set it if you serve Mixpost from the root, but the callback URLs registered with
+     * your social apps still have to keep a prefix (e.g. `mixpost`).
+     * Leave it empty to follow `core_path`.
+     */
+    'callback_path' => env('MIXPOST_CALLBACK_PATH'),
+
+    /*
+     * On a fresh install, the `create_mixpost_tables` migration already produces the final schema,
+     * so the upgrade migrations are marked as executed without being run.
+     * Disable this if you want `mixpost:upgrade-database` to run them anyway.
+     */
+    'auto_mark_upgrade_migrations' => true,
+
+    /*
     * This option controls the default authentication "guard" for the Mixpost routes
     */
     'auth_guard' => env('MIXPOST_AUTH_GUARD', 'web'),
@@ -12,9 +35,21 @@ return [
     'user_model' => \Inovector\Mixpost\Models\User::class,
 
     /*
-     * Mixpost will redirect unauthorized users to the route name specified here
+     * Mixpost will redirect unauthorized users to the route name specified here.
+     * Set it to a route of your own application (e.g. `login`) to sign users in there instead.
      */
-    'redirect_unauthorized_users_to_route' => 'login',
+    'redirect_unauthorized_users_to_route' => 'mixpost.login',
+
+    /*
+     * Optional features.
+     */
+    'features' => [
+        // Let users reset a forgotten password by email. Requires mail to be configured.
+        'forgot_password' => env('MIXPOST_FORGOT_PASSWORD', true),
+
+        // Let users protect their account with a code from an authenticator app.
+        'two_factor_auth' => env('MIXPOST_TWO_FACTOR_AUTH', true),
+    ],
 
     /*
      * The disk on which to store added files.
@@ -71,7 +106,7 @@ return [
     'log_channel' => env('MIXPOST_LOG_CHANNEL'),
 
     /*
-     * The media component is integrated with third-party services Unsplash.com and Tenor.com
+     * The media component is integrated with third-party services Unsplash.com and Giphy.com
      * Defines the default terms for displaying media resources
      */
     'external_media_terms' => ['social', 'mix', 'content', 'popular', 'viral', 'trend', 'light', 'marketing', 'self-hosted', 'ambient', 'writer', 'technology'],
@@ -102,16 +137,6 @@ return [
                 'allow_mixing' => false,
             ],
         ],
-        'facebook_group' => [
-            'simultaneous_posting_on_multiple_accounts' => true,
-            'post_character_limit' => 5000,
-            'media_limit' => [
-                'photos' => 10,
-                'videos' => 1,
-                'gifs' => 1,
-                'allow_mixing' => false,
-            ],
-        ],
         'mastodon' => [
             'simultaneous_posting_on_multiple_accounts' => true,
             'post_character_limit' => 500,
@@ -121,6 +146,23 @@ return [
                 'gifs' => 1,
                 'allow_mixing' => false,
             ],
+        ],
+        'bluesky' => [
+            'simultaneous_posting_on_multiple_accounts' => true,
+            'post_character_limit' => 300,
+            'media_limit' => [
+                'photos' => 4,
+                'videos' => 1,
+                'gifs' => 1,
+                'allow_mixing' => false,
+            ],
+        ],
+        'pixelfed' => [
+            'simultaneous_posting_on_multiple_accounts' => true,
+            // Used until the account reads the limits its own server sets.
+            'post_character_limit' => 2000,
+            'media_limit' => 20,
+            'allow_mixing' => true,
         ],
     ],
 ];

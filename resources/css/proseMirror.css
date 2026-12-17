@@ -1,11 +1,19 @@
 .ProseMirror div.is-editor-empty:first-child::before {
-    content: attr(data-placeholder);
-    float: left;
-    color: var(--color-gray-400);
-    pointer-events: none;
-    height: 0;
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--color-fg-neutral-tertiary);
+  pointer-events: none;
+  height: 0;
 }
 
 .ProseMirror a {
-    color:  var(--color-blue-500);
+  color: var(--color-link);
+}
+
+/* A mention resolves to a real profile on some networks and publishes as plain text on others,
+   so it reads as one word rather than a button — coloured like a link, never boxed. */
+.ProseMirror span[data-type='mention'] {
+  color: var(--color-link);
+  font-weight: 500;
+  white-space: nowrap;
 }

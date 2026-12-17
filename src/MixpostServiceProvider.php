@@ -8,18 +8,23 @@ use Illuminate\Support\Facades\Gate;
 use Inovector\Mixpost\Commands\ClearServicesCache;
 use Inovector\Mixpost\Commands\ClearSettingsCache;
 use Inovector\Mixpost\Commands\CreateMastodonApp;
+use Inovector\Mixpost\Commands\CreatePixelfedApp;
+use Inovector\Mixpost\Commands\GenerateBlueskyPrivateKey;
 use Inovector\Mixpost\Commands\DeleteOldData;
+use Inovector\Mixpost\Commands\ExchangeXTokensCommand;
 use Inovector\Mixpost\Commands\ImportAccountAudience;
 use Inovector\Mixpost\Commands\ImportAccountData;
 use Inovector\Mixpost\Commands\ProcessMetrics;
 use Inovector\Mixpost\Commands\PruneTemporaryDirectory;
 use Inovector\Mixpost\Commands\PublishAssetsCommand;
 use Inovector\Mixpost\Commands\RunScheduledPosts;
+use Inovector\Mixpost\Commands\UpgradeDatabaseCommand;
 use Inovector\Mixpost\Events\AccountAdded;
 use Inovector\Mixpost\Events\AccountUnauthorized;
 use Inovector\Mixpost\Exceptions\MixpostExceptionHandler;
 use Inovector\Mixpost\Listeners\HandleAccountImports;
 use Inovector\Mixpost\Listeners\SendAccountUnauthorizedNotification;
+use Inovector\Mixpost\Util;
 use Spatie\LaravelPackageTools\Commands\InstallCommand;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
@@ -38,12 +43,13 @@ class MixpostServiceProvider extends PackageServiceProvider
             ->hasConfigFile()
             ->hasViews()
             ->hasRoute('web')
-            ->hasMigrations([
-                'create_mixpost_tables',
-            ])
             ->hasCommands([
+                ExchangeXTokensCommand::class,
                 PublishAssetsCommand::class,
+                UpgradeDatabaseCommand::class,
                 CreateMastodonApp::class,
+                CreatePixelfedApp::class,
+                GenerateBlueskyPrivateKey::class,
                 ClearSettingsCache::class,
                 ClearServicesCache::class,
                 RunScheduledPosts::class,
@@ -71,9 +77,9 @@ class MixpostServiceProvider extends PackageServiceProvider
                     ->askToRunMigrations()
                     ->askToStarRepoOnGitHub('inovector/mixpost')
                     ->endWith(function (InstallCommand $command) {
-                        $appUrl = config('app.url');
+                        $url = rtrim(config('app.url').'/'.Util::corePath(), '/');
 
-                        $command->line("Visit the Mixpost UI at $appUrl/mixpost");
+                        $command->line("Visit the Mixpost UI at $url");
                     });
             });
     }
@@ -95,6 +101,8 @@ class MixpostServiceProvider extends PackageServiceProvider
 
     public function packageBooted()
     {
+        $this->registerMigrationPublishing();
+
         $this->bootEvents();
 
         $this->registerExceptionHandler();
@@ -102,6 +110,27 @@ class MixpostServiceProvider extends PackageServiceProvider
         Gate::define('viewMixpost', function () {
             return true;
         });
+    }
+
+    protected function registerMigrationPublishing(): void
+    {
+        if (! $this->app->runningInConsole()) {
+            return;
+        }
+
+        $this->publishes([
+            $this->package->basePath('/../database/migrations/create_mixpost_tables.php') => $this->publishedMigrationPath(),
+        ], 'mixpost-migrations');
+    }
+
+    protected function publishedMigrationPath(): string
+    {
+        // Reuse the file published by an older version, whatever timestamp it was stamped with
+        foreach (glob(database_path('migrations/*_create_mixpost_tables.php')) as $existingMigration) {
+            return $existingMigration;
+        }
+
+        return database_path('migrations/2023_08_28_172611_create_mixpost_tables.php');
     }
 
     protected function bootEvents(): void

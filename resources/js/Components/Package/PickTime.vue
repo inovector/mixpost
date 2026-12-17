@@ -1,13 +1,15 @@
 <script setup>
-import {ref, onMounted, watch} from "vue";
+import {computed, ref, onMounted, watch} from "vue";
 import {format, addHours, parseISO} from "date-fns"
 import {utcToZonedTime} from "date-fns-tz";
 import useSettings from "@/Composables/useSettings";
 import {isTimePast, convertTime12to24} from "@/helpers";
 import DialogModal from "@/Components/Modal/DialogModal.vue"
 import PrimaryButton from "@/Components/Button/PrimaryButton.vue"
-import SecondaryButton from "@/Components/Button/SecondaryButton.vue"
-import ExclamationCircleIcon from "@/Icons/ExclamationCircle.vue"
+import TertiaryButton from "@/Components/Button/TertiaryButton.vue"
+import AlertText from "@/Components/Util/AlertText.vue"
+import ExclamationCircleIcon from "@/Icons/ExclamationCircleMini.vue"
+import ClockIcon from "@/Icons/Clock.vue"
 import { Link } from '@inertiajs/vue3'
 import FlatPickr from 'vue-flatpickr-component';
 import 'flatpickr/dist/flatpickr.css';
@@ -93,6 +95,14 @@ watch([date, time], () => {
     validate();
 });
 
+const selectedDateLabel = computed(() => {
+    if (!date.value) {
+        return '';
+    }
+
+    return format(parseISO(date.value), 'EEEE, MMMM d');
+});
+
 const confirm = async () => {
     const hour = timePicker.value.querySelector('.flatpickr-hour').value;
     const minutes = timePicker.value.querySelector('.flatpickr-minute').value;
@@ -151,31 +161,43 @@ const configTimePicker = {
 }
 </script>
 <template>
-    <DialogModal :show="show"
-                 max-width="sm"
-                 :closeable="true"
-                 @close="close">
-        <template #body>
-            <div v-if="show" class="pickTime flex flex-col">
-                <FlatPickr v-model="date" :config="configDatePicker"/>
+  <DialogModal :show="show" max-width="sm" :closeable="true" @close="close">
+    <template #body>
+      <div v-if="show" class="pickTime postScheduleCalendar flex flex-col">
+        <div class="-mt-s">
+          <FlatPickr v-model="date" :config="configDatePicker" />
+        </div>
 
-                <div class="flex items-center justify-center mx-auto mt-lg">
-                    <div class="mr-xs text-gray-400">Time</div>
-                    <div class="w-auto" ref="timePicker">
-                        <FlatPickr v-model="time" :config="configTimePicker"/>
-                    </div>
-                </div>
-                <div class="text-sm flex items-center justify-center mt-sm">
-                    <div class="mr-1">{{ timeZone }}</div>
-                    <Link :href="route('mixpost.settings.index')" v-tooltip="'Post will be scheduled according to this timezone. Click to update it.'"><ExclamationCircleIcon class="w-4! h-4!"/></Link>
-                </div>
-                <div v-if="hasErrors" class="mt-xs text-center text-red-500">The selected date and time is in the past</div>
+        <div class="mt-base">
+          <div class="truncate text-sm font-medium text-fg-neutral-primary">
+            {{ selectedDateLabel }}
+          </div>
+
+          <div class="mt-s flex items-center gap-xs">
+            <ClockIcon class="shrink-0 text-fg-neutral-secondary" />
+            <div ref="timePicker" class="w-auto">
+              <FlatPickr v-model="time" :config="configTimePicker" />
             </div>
-        </template>
+            <Link
+              v-tooltip="'Post will be scheduled according to this timezone. Click to update it.'"
+              :href="route('mixpost.settings.index')"
+              class="ms-auto inline-flex items-center gap-xxs text-sm text-fg-neutral-secondary hover:text-primary-500 transition-colors ease-in-out duration-200"
+            >
+              {{ timeZone }}
+              <ExclamationCircleIcon class="w-4! h-4!" />
+            </Link>
+          </div>
+        </div>
 
-        <template #footer>
-            <SecondaryButton @click="close" class="mr-xs">Cancel</SecondaryButton>
-            <PrimaryButton @click="confirm" :disabled="hasErrors || !isSubmitActive">Pick time</PrimaryButton>
-        </template>
-    </DialogModal>
+        <AlertText v-if="hasErrors" variant="error" class="mt-base">
+          The selected date and time is in the past
+        </AlertText>
+      </div>
+    </template>
+
+    <template #footer>
+      <TertiaryButton @click="close">Cancel</TertiaryButton>
+      <PrimaryButton :disabled="hasErrors || !isSubmitActive" @click="confirm">Done</PrimaryButton>
+    </template>
+  </DialogModal>
 </template>

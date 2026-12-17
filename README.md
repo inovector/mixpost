@@ -1,92 +1,98 @@
-[<img src="./art/standwithua.png" />](https://supportukrainenow.org)
+<div align="center">
 
-* * *
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./art/logo-dark.svg" />
+  <img src="./art/logo.svg" alt="Mixpost" width="220" />
+</picture>
 
-[<img src="./art/page-cover.png" alt="Cover" />](https://mixpost.app)
+<h1>Your social media, on your own server</h1>
+
+<p><strong>Mixpost Lite</strong> is the free, open source edition of Mixpost.<br />Schedule and publish to Facebook, X, Mastodon, Bluesky and Pixelfed, and keep your accounts, posts and media on your server.</p>
+
+<p><sub>Need more networks? <a href="https://mixpost.app/self-hosted?utm_source=github&utm_medium=readme&utm_campaign=upgrade_pro&utm_content=header_note">Mixpost Pro</a> publishes to 12, adding Instagram, LinkedIn, TikTok, YouTube, Pinterest, Threads and Google Business,<br />and is the full-featured edition, with team workspaces, approvals, the AI Assistant, advanced analytics and the API.</sub></p>
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/inovector/mixpost.svg?style=flat-square)](https://packagist.org/packages/inovector/mixpost)
-[![GitHub Tests Action Status](https://img.shields.io/github/workflow/status/inovector/mixpost/run-tests?label=tests)](https://github.com/inovector/mixpost/actions?query=workflow%3Arun-tests+branch%3Amain)
-[![Total Downloads](https://img.shields.io/packagist/dt/inovector/mixpost.svg?style=flat-square)](https://packagist.org/packages/inovector/mixpost)
+[![Tests](https://github.com/inovector/mixpost/actions/workflows/run-tests.yml/badge.svg)](https://github.com/inovector/mixpost/actions/workflows/run-tests.yml)
+[![Total installs](https://img.shields.io/packagist/dt/inovector/mixpost.svg?style=flat-square&label=installs)](https://packagist.org/packages/inovector/mixpost/stats)
+[![Monthly installs](https://img.shields.io/packagist/dm/inovector/mixpost.svg?style=flat-square&label=installs%20this%20month)](https://packagist.org/packages/inovector/mixpost/stats)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue.svg?style=flat-square)](LICENSE.md)
 
-## Introduction
+**[Install with Docker](https://docs.mixpost.app/lite/installation/docker/)** · [Documentation](https://docs.mixpost.app/lite/) · [Pro (self-hosted)](https://mixpost.app/self-hosted?utm_source=github&utm_medium=readme&utm_campaign=upgrade_pro&utm_content=header) · [Mixpost Cloud](https://mixpost.app/pricing?utm_source=github&utm_medium=readme&utm_campaign=try_cloud&utm_content=header)
 
-Mixpost is a robust and versatile **social media management platform**, designed to streamline **social media operations** and enhance **content marketing strategies**. Our platform empowers brands and businesses to effectively manage their **online presence**, leading them to success in the dynamic digital landscape. Mixpost's mission is to offer a comprehensive and powerful solution, enabling users to elevate their **social media management** and achieve tangible results.
+</div>
 
-The platform allows users to craft, organize, and schedule their content for times when their audience is most engaged and active. Mixpost's user-friendly **scheduling system** ensures that content publishing is seamless and efficient. It also facilitates team collaboration by allowing users to assign tasks, manage permissions, and monitor team performance, optimizing team interactions and workflow. Additionally, Mixpost automates post scheduling to ensure maximum audience reach and engagement, significantly boosting interaction and customer engagement.
+<br />
 
-Trusted by a wide range of users, Mixpost stands out as a proficient and influential tool for social media management and content marketing. It is perfectly suited for enterprises, small to medium businesses, marketing agencies, solopreneurs, and e-commerce stores.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./art/hero-dark.png" />
+  <img src="./art/hero.png" alt="Mixpost post editor: one post for Facebook, X, Mastodon, Bluesky and Pixelfed, with its own X and Bluesky versions and a Facebook preview" />
+</picture>
 
-**_Highlighting Features of Mixpost_**
+Mixpost is open source, self-hosted social media management and scheduling software. Plan your posts on a calendar, publish them to Facebook, X, Mastodon, Bluesky and Pixelfed, and see how they perform. It runs on your own server, so your accounts, posts and media stay with you.
 
-**Mixpost** offers a multitude of features, making **social media management** more effective and simpler:
+## Community
 
-**Streamlined Social Account Management:**
-Bring all your social media accounts together in one place for smarter and more efficient management.
+Ask questions and talk with other Mixpost users on [Discord](https://mixpost.app/discord) or in the [Facebook group](https://www.facebook.com/groups/getmixpost).
 
-**Advanced Analytics:**
-Gain insights into your audience's behavior and preferences. Mixpost provides detailed analytics, for each platform according to the data shared. We do our best to make sure our API integrations are up to date, to provide seamless analytics experience accross all social media platforms.
+## What you can do
 
-**Post Versions and Conditions:**
-Tailor your content for each social network and automate follow-up comments on high-performing posts, enhancing engagement and reach.
+- **Publish to 5 networks:** Facebook Pages, X, Mastodon, Bluesky and Pixelfed. Write one post and adjust it for each network.
+- **Plan on a calendar:** see every scheduled and published post by day, week or month, and schedule a post from any day.
+- **Keep your media in one library:** upload images, GIFs and videos, or add free stock photos and GIFs.
+- **See what works:** basic analytics for each connected account, with an overview of all of them.
+- **Organize with tags:** label posts by campaign or topic and filter the calendar by them.
+- **Stay secure:** two-factor authentication, plus system status and logs to check that publishing runs.
+- **Work in light or dark mode.**
 
-**Efficient Media Library:**
-Quickly access and reuse media files like images, GIFs, and videos, and integrate with stock image sources for a diverse range of content.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./art/calendar-dark.png" />
+  <img src="./art/calendar.png" alt="Mixpost calendar: a month of published and scheduled posts" />
+</picture>
 
-**Team Collaboration and Workspaces:**
-Foster team collaboration with dedicated workspaces. Discuss ideas, manage tasks, and monitor performance, all from a centralized platform.
-
-**Queue and Calendar Management:**
-Build a natural content posting schedule and visualize your strategy with an easy-to-use calendar.
-
-**Customizable Post Templates:**
-Boost efficiency with reusable post templates, perfect for maintaining consistency across your social media channels.
-
-**Dynamic Variables and Hashtag Groups:**
-Insert dynamic text and organize your hashtags strategically for increased post effectiveness.
-And many more features that make Mixpost a standout choice for managing social media and content marketing. Discover all the features in detail at Mixpost Features.
-
-It is the ideal social media management software for bloggers, artisans, entrepreneurs, and marketing teams looking to optimize internal costs.
-
-**[Unlock the full potential of Mixpost with Mixpost Pro/Enterprise](https://mixpost.app/pricing)**
-
-Join our community:
-
-- [Discord](https://mixpost.app/discord)
-- [Facebook Private Group](https://www.facebook.com/groups/getmixpost)
-
-[<img src="./art/demo.png" />](https://mixpost.app)
+<img src="./art/analytics.png" alt="Mixpost analytics overview: followers, follower growth and posts published across all accounts" />
 
 ## Installation
 
-Read our [documentation](https://docs.mixpost.app/lite/) on how to get started.
+The Lite edition runs on your own server. Read the [installation guide](https://docs.mixpost.app/lite/) to get started.
+
+## Lite and Pro editions
+
+The Lite edition covers one person publishing to the open networks and Facebook. The Pro edition adds 7 more networks, deeper analytics, the AI Assistant, and workspaces with team members and approvals. It runs on your own server too, with a one-time license.
+
+| | Lite | Pro |
+|---|---|---|
+| Facebook Pages, X, Mastodon, Bluesky, Pixelfed | Yes | Yes |
+| Instagram, LinkedIn, TikTok, YouTube, Pinterest, Threads, Google Business | | Yes |
+| Calendar, media library, tags | Yes | Yes |
+| Analytics | Basic | Top posts, best time to post, hashtags, comparisons |
+| Queue, first comment, Reels and Stories | | Yes |
+| AI Assistant, templates, hashtag groups, variables | | Yes |
+| Workspaces, team members, approvals, comments | | Yes |
+| Media folders, favorites, AI images | | Yes |
+| API, webhooks and MCP | | Yes |
+
+Your accounts, posts and media move with you when you upgrade from Lite to Pro.
+
+[See the Pro edition](https://mixpost.app/self-hosted?utm_source=github&utm_medium=readme&utm_campaign=upgrade_pro&utm_content=comparison)
+
+If you would rather not run a server, [Mixpost Cloud](https://mixpost.app/pricing?utm_source=github&utm_medium=readme&utm_campaign=try_cloud&utm_content=comparison) is hosted by us and starts with a 7-day trial.
 
 ## Changelog
 
-Please see [Releases](../../releases) for more information what has changed recently.
+See [Releases](../../releases) for what changed in each version.
 
 ## Contributing
 
-By participating in this project, you agree to the following terms 👇
+Bug reports, questions and ideas are welcome in [Issues](../../issues). We do not accept pull requests with code. [CONTRIBUTING.md](CONTRIBUTING.md) explains why, and how you can help.
 
-This repository contains the Lite version of Mixpost Pro, a [commercial product](https://mixpost.app/) product. We’re committed to providing the community with the best free social media management solution. Please read the information below carefully.
+## Security
 
-- If you’d like to add a feature, please open an issue first to discuss it before you begin coding. It’s essential that Lite version features remain distinct from those in Mixpost Pro.
-- Pull requests (PRs) for optimizations and bug fixes are always welcome.
-- Make sure your commit messages and pull request descriptions are clear and informative. PRs with empty descriptions may be rejected.
-- When contributing code to Mixpost, you must follow
-  the [PSR-12 Coding Standard](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-12-extended-coding-style-guide.md).
-
-The golden rule is: Imitate the existing Mixpost code.
-
-## Security Vulnerabilities
-
-Please review [our security policy](../../security/policy) on how to report security vulnerabilities.
-
-## Credits
-
-- [Dima Botezatu](https://github.com/lao9s)
-- [All Contributors](../../contributors)
+To report a security issue, read [our security policy](../../security/policy). Please do not use the issue tracker.
 
 ## License
 
-Mixpost is licensed under the [MIT License](LICENSE.md), sponsored and supported by [Inovector](https://inovector.com).
+The Lite edition of Mixpost is open source software licensed under the [GNU Affero General Public License v3.0](LICENSE.md) or any later version. Versions 2.x and earlier remain under the MIT License.
+
+If the AGPL does not fit how you want to use Mixpost, for example inside a closed product or a hosted service you sell, [the Pro and Enterprise editions](https://mixpost.app/self-hosted?utm_source=github&utm_medium=readme&utm_campaign=upgrade_pro&utm_content=license) come with a commercial license.
+
+Mixpost is built and maintained by [Inovector](https://inovector.com). Copyright (c) 2022-present Inovector.

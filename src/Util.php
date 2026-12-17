@@ -16,9 +16,25 @@ class Util
         return Config::get("mixpost.$key", $default);
     }
 
+    public static function corePath(): string
+    {
+        return trim((string) self::config('core_path', ''), '/');
+    }
+
+    public static function callbackPath(): string
+    {
+        $path = trim((string) self::config('callback_path'), '/');
+
+        return $path !== '' ? $path : self::corePath();
+    }
+
     public static function isMixpostRequest(Request $request): bool
     {
-        $path = 'mixpost';
+        $path = self::corePath();
+
+        if ($path === '') {
+            return true;
+        }
 
         return $request->is($path) ||
             $request->is("$path/*");

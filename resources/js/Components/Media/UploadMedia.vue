@@ -1,209 +1,295 @@
 <script setup>
-import {computed, ref, watch} from "vue";
-import {usePage} from "@inertiajs/vue3";
-import {nanoid} from 'nanoid'
-import Masonry from "@/Components/Layout/Masonry.vue";
-import MediaFile from "@/Components/Media/MediaFile.vue";
-import MediaSelectable from "@/Components/Media/MediaSelectable.vue";
-import Preloader from "@/Components/Util/Preloader.vue"
-import PhotoIcon from "@/Icons/Photo.vue"
+import { computed, ref, watch } from 'vue'
+import { usePage } from '@inertiajs/vue3'
+import { nanoid } from 'nanoid'
+import useNotifications from '@/Composables/useNotifications'
+import UploadProgressPanel from '@/Components/Media/UploadProgressPanel.vue'
+import SecondaryButton from '@/Components/Button/SecondaryButton.vue'
+import ArrowUpTrayIcon from '@/Icons/ArrowUpTray.vue'
+import ArrowUpTrayMiniIcon from '@/Icons/ArrowUpTrayMini.vue'
 
 const props = defineProps({
-    maxSelection: {
-        type: Number,
-        default: 1,
-    },
-    combinesMimeTypes: {
-        type: String,
-        default: '',
-    },
-    selected: {
-        type: Array,
-        default: []
-    },
-    toggleSelect: {
-        type: Function
-    },
-    isSelected: {
-        type: Function
-    },
-    columns: {
-        type: Number,
-        default: 3,
-    }
+  toggleSelect: {
+    type: Function
+  },
+  mimeTypes: {
+    type: Array,
+    default: () => []
+  }
 })
 
-const emit = defineEmits(['mediaSelect'])
+const emit = defineEmits(['uploaded'])
 
-const mimeTypes = usePage().props.mixpost.mime_types;
+const { notify } = useNotifications()
 
-const input = ref(null);
+const mimeTypes = props.mimeTypes.length ? props.mimeTypes : usePage().props.mixpost.mime_types
 
-const dragEnter = ref(false);
 
-const onDrop = (e) => {
-    if (isLoading.value) {
-        return;
-    }
-
-    dragEnter.value = false;
-
-    const files = filterFiles(e.dataTransfer.files);
-
-    if (files.length) {
-        dispatch(files);
-    }
+const FORMAT_LABELS = {
+  'image/jpg': 'jpg',
+  'image/jpeg': 'jpeg',
+  'image/png': 'png',
+  'image/gif': 'gif',
+  'image/webp': 'webp',
+  'video/mp4': 'mp4',
+  'video/x-m4v': 'm4v',
+  'video/quicktime': 'mov'
 }
 
-const onBrowse = (e) => {
-    const files = filterFiles(e.target.files);
+const formatLabel = mime => FORMAT_LABELS[mime] || mime.split('/')[1] || mime
 
-    if (files.length) {
-        input.value.value = null;
-        dispatch(files);
-    }
+const fileExtension = name => {
+  const index = name.lastIndexOf('.')
+
+  return index > 0 ? name.slice(index + 1).toLowerCase() : ''
 }
 
-const filterFiles = (files) => {
-    return Array.from(files).filter((file) => {
-        return mimeTypes.includes(file.type);
-    });
+const supportedFormats = computed(() => [...new Set(mimeTypes.map(formatLabel))].join(', '))
+
+const filterFiles = files => {
+  const items = Array.from(files)
+  const notified = new Set()
+
+  items
+    .filter(file => !mimeTypes.includes(file.type))
+    .forEach(file => {
+      const format = fileExtension(file.name) || (file.type ? formatLabel(file.type) : file.name)
+
+      if (notified.has(format)) {
+        return
+      }
+
+      notified.add(format)
+      notify('error', `The ${format} format is not supported. Supported formats: ${supportedFormats.value}`)
+    })
+
+  return items.filter(file => mimeTypes.includes(file.type))
 }
 
-const isLoading = ref(false);
-const pending = ref([]);
-const completed = ref([]);
-const active = ref({});
+const input = ref(null)
 
-watch(active, () => {
-    processJob();
-
-    isLoading.value = Object.keys(active.value).length > 0;
-});
-
-const processJob = () => {
-    if (active.value.handler) {
-        active.value.handler();
-    }
+const browseFiles = () => {
+  input.value.click()
 }
 
-const addJob = (job) => {
-    pending.value.push(job);
+const onBrowse = e => {
+  const files = filterFiles(e.target.files)
 
-    if (Object.keys(active.value).length === 0) {
-        startNextJob();
-    }
+  input.value.value = null
+
+  if (files.length) {
+    dispatch(files)
+  }
 }
 
-const startNextJob = (media) => {
-    if (Object.keys(active.value).length > 0) {
-        addCompletedJob(active.value, media);
+// A dropped folder reaches the page as an entry with no type: it is skipped, since uploading a
+// folder with its structure is part of Mixpost Pro.
+const uploadDrop = dataTransfer => {
+  const entries = Array.from(dataTransfer.items || [])
+  const hasFolders = entries.some(item => item.webkitGetAsEntry?.()?.isDirectory)
 
-        if (props.toggleSelect) {
-            props.toggleSelect(media);
+  if (hasFolders) {
+    notify('info', 'Uploading folders is available in Mixpost Pro.')
+  }
+
+  const files = entries.length
+    ? entries
+        .filter(item => item.kind === 'file' && !item.webkitGetAsEntry?.()?.isDirectory)
+        .map(item => item.getAsFile())
+        .filter(Boolean)
+    : Array.from(dataTransfer.files)
+
+  const accepted = filterFiles(files)
+
+  if (accepted.length) {
+    dispatch(accepted)
+  }
+}
+
+defineExpose({ uploadDrop })
+
+const uploadJobs = ref([])
+const pending = ref([])
+const active = ref(null)
+
+const getJob = jobId => uploadJobs.value.find(job => job.id === jobId)
+
+const dispatch = files => {
+  files.forEach(enqueue)
+}
+
+const enqueue = file => {
+  const id = nanoid()
+
+  uploadJobs.value.push({
+    id,
+    file,
+    progress: 0,
+    status: 'pending',
+    error: null,
+    cancelled: false,
+    abortController: null
+  })
+
+  pending.value.push(id)
+
+  if (!active.value) {
+    startNext()
+  }
+}
+
+// One file at a time, so the progress of each is readable and the server is not flooded.
+const startNext = () => {
+  active.value = pending.value.shift() ?? null
+
+  if (!active.value) {
+    return
+  }
+
+  const job = getJob(active.value)
+
+  if (!job) {
+    startNext()
+    return
+  }
+
+  upload(job)
+}
+
+const upload = job => {
+  const jobId = job.id
+  const formData = new FormData()
+  formData.append('file', job.file)
+
+  job.status = 'uploading'
+  job.abortController = new AbortController()
+
+  axios
+    .post(route('mixpost.media.upload'), formData, {
+      signal: job.abortController.signal,
+      onUploadProgress: progressEvent => {
+        if (progressEvent.total) {
+          job.progress = Math.round((progressEvent.loaded / progressEvent.total) * 100)
         }
+      }
+    })
+    .then(response => {
+      if (job.cancelled) {
+        return
+      }
+
+      job.status = 'complete'
+      job.progress = 100
+
+      emit('uploaded', response.data)
+      props.toggleSelect?.(response.data)
+    })
+    .catch(error => {
+      if (job.cancelled) {
+        return
+      }
+
+      job.status = 'error'
+      job.error = error.response?.data?.message || error.message || 'Upload failed'
+    })
+    .finally(() => {
+      // A cancelled job has already handed its slot to the next one.
+      if (active.value === jobId) {
+        startNext()
+      }
+    })
+}
+
+const cancelUpload = job => {
+  job.cancelled = true
+  job.abortController?.abort()
+
+  pending.value = pending.value.filter(id => id !== job.id)
+  uploadJobs.value = uploadJobs.value.filter(uploadJob => uploadJob.id !== job.id)
+
+  if (active.value === job.id) {
+    startNext()
+  }
+}
+
+const retryUpload = job => {
+  cancelUpload(job)
+  dispatch([job.file])
+}
+
+const cancelAllUploads = () => {
+  uploadJobs.value.forEach(job => {
+    job.cancelled = true
+    job.abortController?.abort()
+  })
+
+  pending.value = []
+  active.value = null
+  uploadJobs.value = []
+}
+
+const activeUploadJobs = computed(() => uploadJobs.value.filter(job => job.status !== 'complete'))
+
+// Finished files leave the panel once nothing else is on its way.
+watch(
+  () => activeUploadJobs.value.length,
+  remaining => {
+    if (!remaining && uploadJobs.value.length) {
+      uploadJobs.value = []
     }
-
-    if (pending.value.length > 0) {
-        setActiveJob(pending.value[0]);
-        popCurrentJob();
-    } else {
-        setActiveJob({});
-    }
-}
-
-const setActiveJob = (job) => {
-    active.value = job;
-}
-
-const popCurrentJob = () => {
-    pending.value.shift();
-}
-
-const addCompletedJob = (job, media) => {
-    completed.value.push(Object.assign(job, {media}));
-}
-
-const dispatch = (files) => {
-    files.forEach((file) => {
-        addJob({
-            id: nanoid(),
-            handler: async () => {
-                await uploadFile(file).then((media) => {
-                    startNextJob(media);
-                }).catch((error) => {
-                    startNextJob({
-                        name: file.name,
-                        error: error.response.data.message
-                    });
-                });
-            }
-        })
-    });
-}
-
-const uploadFile = (file) => {
-    const formData = new FormData();
-    formData.append("file", file);
-
-    return new Promise((resolve, reject) => {
-        axios.post(route('mixpost.media.upload'), formData)
-            .then(function (response) {
-                resolve(response.data);
-            })
-            .catch(function (error) {
-                reject(error);
-            });
-    });
-}
-
-const completedJobs = computed(() => {
-    return completed.value.filter(() => true).reverse();
-});
-
-const selected = ref([]);
+  }
+)
 </script>
 <template>
-    <div @dragenter.prevent="dragEnter = !isLoading"
-         @drop.prevent="onDrop"
-         @dragover.prevent
-         :class="{'border-gray-700 bg-white': !dragEnter, 'border-cyan-500 bg-cyan-50': dragEnter}"
-         class="relative w-full flex items-center justify-center rounded-lg p-10 border-2 border-dashed transition-colors ease-in-out duration-200">
-        <div class="relative flex flex-col justify-center">
-            <div v-if="dragEnter"
-                 @dragleave.prevent="dragEnter = false"
-                 @dragover.prevent
-                 class="w-full h-full absolute"></div>
-            <PhotoIcon :class="{'text-stone-700': !dragEnter, 'text-cyan-500': dragEnter}"
-                       class="w-16! h-16! mx-auto mb-xs transition-colors ease-in-out duration-200"/>
-            <div class="text-center mb-1">Drag & drop files here, or
-                <label for="browse"
-                       class="cursor-pointer text-indigo-500 hover:text-indigo-700 active:text-indigo-700 focus:outline-hidden focus:text-indigo-700 transition-colors ease-in-out duration-200">
-                    Browse
-                </label>
-            </div>
-            <div class="text-sm text-gray-400 text-center">{{ mimeTypes.join(', ') }}</div>
-        </div>
-        <Preloader v-if="isLoading" size="xl" class="rounded-lg"/>
+  <div
+    class="relative w-full flex flex-col items-stretch gap-s sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-m rounded-default p-m border border-border-medium-neutral bg-surface"
+  >
+    <!-- A phone has nothing to drag from, so the field there is a plain button to pick files. -->
+    <div class="sm:hidden flex flex-col items-center gap-xs text-center">
+      <SecondaryButton class="w-full justify-center" @click="browseFiles">
+        <template #icon>
+          <ArrowUpTrayMiniIcon />
+        </template>
+        Upload files
+      </SecondaryButton>
+
+      <span class="text-sm text-fg-neutral-secondary">Image and video only</span>
     </div>
 
-    <input
-        ref="input"
-        id="browse"
-        type="file"
-        :accept="mimeTypes.join(',')"
-        multiple="multiple"
-        class="hidden"
-        @change="onBrowse"
-    />
-
-    <div v-if="completedJobs.length" class="mt-lg">
-        <Masonry :items="completedJobs" :columns="columns">
-            <template #default="{item}">
-                <MediaSelectable :active="isSelected(item.media)" @click="toggleSelect(item.media)">
-                    <MediaFile :media="item.media"/>
-                </MediaSelectable>
-            </template>
-        </Masonry>
+    <div class="hidden sm:flex items-center gap-s min-w-0">
+      <div class="flex">
+        <ArrowUpTrayIcon class="shrink-0 text-fg-neutral-secondary" />
+      </div>
+      <div class="min-w-0 sm:truncate">
+        <span>Drag & drop files here, or</span>
+        <label
+          for="browse"
+          class="ml-xs cursor-pointer text-primary-500 hover:text-primary-700 active:text-primary-700 focus:outline-hidden focus:text-primary-700 transition-colors ease-in-out duration-200"
+        >
+          Browse
+        </label>
+        <span class="block sm:inline-block sm:ml-xs text-sm text-fg-neutral-secondary">
+          Image and video only
+        </span>
+      </div>
     </div>
+
+  </div>
+
+  <UploadProgressPanel
+    :jobs="activeUploadJobs"
+    @cancel="cancelUpload"
+    @cancel-all="cancelAllUploads"
+    @retry="retryUpload"
+  />
+
+  <input
+    id="browse"
+    ref="input"
+    type="file"
+    :accept="mimeTypes.join(',')"
+    multiple="multiple"
+    class="hidden"
+    @change="onBrowse"
+  />
 </template>

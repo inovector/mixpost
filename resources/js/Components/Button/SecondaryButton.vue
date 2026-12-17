@@ -1,30 +1,41 @@
 <script setup>
-import useButtonSize from "@/Composables/useButtonSize"
-import CircleLoadingIcon from "@/Icons/CircleLoading.vue"
+import ButtonCore from '@/Components/Button/ButtonCore.vue'
 
-const props = defineProps({
-    type: {
-        type: String,
-        default: 'button',
-    },
-    size: {
-        type: String,
-        default: 'lg'
-    },
-    isLoading: {
-        type: Boolean,
-        default: false,
-    }
-});
-
-const { sizeClass } = useButtonSize(props.size);
+defineProps({
+  type: {
+    type: String,
+    default: 'button'
+  },
+  size: {
+    type: String
+  },
+  isLoading: {
+    type: Boolean,
+    default: false
+  },
+  hiddenTextOnSmallScreen: {
+    type: Boolean,
+    default: false
+  }
+})
 </script>
 
 <template>
-    <button :type="type" :class="sizeClass" class="relative inline-flex items-center bg-white text-black border border-indigo-800 rounded-md font-medium text-xs uppercase tracking-widest hover:text-indigo-500 hover:border-indigo-500 active:text-indigo-500 active:border-indigo-700 focus:border-indigo-700 focus:shadow-outline-indigo disabled:text-gray-500 disabled:cursor-not-allowed transition ease-in-out duration-200">
-        <slot />
-        <span v-if="isLoading" class="absolute left-0 top-0 flex justify-center items-center w-full h-full bg-white rounded-md">
-             <CircleLoadingIcon class="animate-spin text-indigo-500"/>
-        </span>
-    </button>
+  <ButtonCore
+    :type="type"
+    :size="size"
+    :is-loading="isLoading"
+    :hidden-text-on-small-screen="hiddenTextOnSmallScreen"
+    loading-class="bg-transparent"
+    loading-color-class="text-primary-500"
+    class="text-primary-500 bg-container-secondary hover:bg-container-secondary-hover active:bg-container-secondary-hover active:inset-shadow-pressed focus:outline-hidden focus-visible:bg-container-secondary-hover focus-visible:shadow-focus disabled:bg-container-neutral-strong disabled:text-fg-neutral-secondary disabled:cursor-not-allowed"
+  >
+    <template v-if="$slots.icon" #icon>
+      <slot name="icon" />
+    </template>
+
+    <template v-if="$slots.default" #default>
+      <slot />
+    </template>
+  </ButtonCore>
 </template>

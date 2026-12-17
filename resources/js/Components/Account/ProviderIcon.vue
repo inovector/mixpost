@@ -1,31 +1,24 @@
 <script setup>
-import {computed} from "vue";
-import useProviderClassesColor from "@/Composables/useProviderClassesColor";
-import TwitterIcon from "@/Icons/Twitter.vue";
-import FacebookIcon from "@/Icons/Facebook.vue";
-import MastodonIcon from "@/Icons/Mastodon.vue";
+import { computed } from 'vue'
+import { providerAppearance } from '@/Constants/ProviderAppearance'
 
 const props = defineProps({
-    provider: {
-        type: String,
-        required: true
-    }
+  provider: {
+    type: String,
+    required: true
+  },
+  inheritColor: {
+    type: Boolean,
+    default: false
+  }
 })
 
-const providers = {
-    'twitter': TwitterIcon,
-    'facebook': FacebookIcon,
-    'facebook_page': FacebookIcon,
-    'facebook_group': FacebookIcon,
-    'mastodon': MastodonIcon,
-};
-
-const component = computed(() => {
-    return providers[props.provider];
-});
-
-const {textClasses} = useProviderClassesColor(props.provider);
+const appearance = computed(() => providerAppearance(props.provider))
 </script>
 <template>
-    <component :is="component" :class="textClasses"/>
+  <component
+    :is="appearance.icon"
+    :class="inheritColor ? null : appearance.text"
+    aria-hidden="true"
+  />
 </template>

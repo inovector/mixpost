@@ -18,9 +18,9 @@ class CreateMastodonApp
                 'scopes' => 'read write',
             ])->json();
 
-            if (isset($configuration['error'])) {
+            if (! is_array($configuration) || empty($configuration['client_id'])) {
                 return [
-                    'error' => $configuration['error'],
+                    'error' => $configuration['error'] ?? 'This Mastodon server is not responding or does not exist.',
                 ];
             }
 

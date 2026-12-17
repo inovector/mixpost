@@ -1,6 +1,7 @@
 <script setup>
 import LockClosed from "../../Icons/LockClosed.vue";
 import LockOpen from "../../Icons/LockOpen.vue";
+import ProStar from "../../Icons/ProStar.vue";
 
 defineProps({
     withTitle: {
@@ -9,7 +10,7 @@ defineProps({
     },
     paddingClass: {
         type: String,
-        default: 'py-[1px] px-1'
+        default: 'py-[1px] px-1.5'
     },
     name: {
         type: String,
@@ -17,26 +18,21 @@ defineProps({
     },
     icon: {
         type: String,
-        default: 'lock-closed'
+        default: 'star'
     }
 })
 </script>
 <template>
-    <span
-        :class="paddingClass"
-        class="relative inline-flex items-center bg-indigo-500 bg-linear-to-r from-purple-100 to-indigo-100 rounded-md text-[11px] text-gray-500">
-            <span :class="{'sm:mr-[3px]': withTitle}" class="inline-flex">
-                <template v-if="icon === 'lock-closed'">
-                      <LockClosed class="w-3! h-3!"/>
-                </template>
-
-                <template v-if="icon === 'lock-open'">
-                      <LockOpen class="w-3! h-3!"/>
-                </template>
-            </span>
-
-        <template v-if="withTitle">
-            <span class="inline-flex items-center">{{ name }}</span>
-        </template>
+  <span
+    :class="paddingClass"
+    class="relative inline-flex items-center rounded-full bg-surface shadow-pro text-[11px] font-semibold text-primary-500"
+  >
+    <span :class="{ 'sm:mr-[3px]': withTitle }" class="inline-flex">
+      <LockClosed v-if="icon === 'lock-closed'" class="w-3! h-3!" />
+      <LockOpen v-if="icon === 'lock-open'" class="w-3! h-3!" />
+      <ProStar v-if="icon === 'star'" class="w-3! h-3!" />
     </span>
+
+    <span v-if="withTitle" class="inline-flex items-center">{{ name }}</span>
+  </span>
 </template>

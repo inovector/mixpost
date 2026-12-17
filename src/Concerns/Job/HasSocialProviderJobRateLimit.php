@@ -22,7 +22,6 @@ trait HasSocialProviderJobRateLimit
         if ($isAppLevel) {
             $platform = match ($this->account->provider) {
                 'facebook_page' => 'meta',
-                'facebook_group' => 'meta',
                 default => $this->account->provider,
             };
 

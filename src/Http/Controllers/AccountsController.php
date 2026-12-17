@@ -45,7 +45,8 @@ class AccountsController extends Controller
             return redirect()->back()->with('error', 'The account cannot be updated.');
         }
 
-        (new UpdateOrCreateAccount)($account->provider, $response->context(), $account->access_token->toArray());
+        // The provider holds the latest token: a refresh during getAccount() may have rotated it.
+        (new UpdateOrCreateAccount)($account->provider, $response->context(), $connection->getAccessToken());
 
         return redirect()->back();
     }

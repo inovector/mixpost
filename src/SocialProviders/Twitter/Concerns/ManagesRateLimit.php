@@ -2,28 +2,27 @@
 
 namespace Inovector\Mixpost\SocialProviders\Twitter\Concerns;
 
-use Carbon\Carbon;
 use Closure;
+use Exception;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Inovector\Mixpost\Enums\SocialProviderResponseStatus;
 use Inovector\Mixpost\Support\SocialProviderResponse;
+use Inovector\XOAuth\Exception\UnexpectedResponseException;
+use Inovector\XOAuth\Http\Response;
 
 trait ManagesRateLimit
 {
     /**
-     * Rate limit
-     *
-     * @see https://developer.twitter.com/en/docs/twitter-api/rate-limits
+     * @see https://docs.x.com/x-api/fundamentals/rate-limits
      */
-    public function getRateLimitUsage(): array
+    public function getRateLimitUsage(Response $response): array
     {
-        $headers = $this->connection->getLastXHeaders();
+        $rateLimit = $response->rateLimit();
 
-        // In case there is incompatibility between the app credentials and the selected Tier,
-        // Twitter no longer returns data about limit rates.
-        // To avoid blocking script for a long period of time (`retry_after` may have too large a value),
-        // we will set some dummy data and the script will skip the rate limit check
-        if (! Arr::has($headers, ['x_rate_limit_reset', 'x_rate_limit_limit', 'x_rate_limit_remaining'])) {
+        // X sends no rate limit headers when the app's credentials don't match the selected tier.
+        // A large `retry_after` would block the queue for nothing, so skip the check instead.
+        if ($rateLimit->limit === null || $rateLimit->remaining === null || $rateLimit->resetAt === null) {
             return [
                 'limit' => 100,
                 'remaining' => 99,
@@ -31,31 +30,29 @@ trait ManagesRateLimit
             ];
         }
 
-        $timeToRegainAccess = Carbon::parse((int) Arr::get($headers, 'x_rate_limit_reset', 0));
-
         return [
-            'limit' => intval(Arr::get($headers, 'x_rate_limit_limit')),
-            'remaining' => intval(Arr::get($headers, 'x_rate_limit_remaining', 0)),
-            'retry_after' => (int) Carbon::now('UTC')->diffInSeconds($timeToRegainAccess),
+            'limit' => $rateLimit->limit,
+            'remaining' => $rateLimit->remaining,
+            'retry_after' => max(0, $rateLimit->resetAt->getTimestamp() - Carbon::now('UTC')->timestamp),
         ];
     }
 
     /**
-     * @param  $response  array|object
+     * @param  Response  $response
      */
     public function buildResponse($response, ?Closure $okResult = null): SocialProviderResponse
     {
-        $usage = $this->getRateLimitUsage();
+        $usage = $this->getRateLimitUsage($response);
         $rateLimitAboutToBeExceeded = $usage['remaining'] < 5;
 
-        if (isset($response->status) && $response->status === 401) {
+        if ($response->status() === 401) {
             return $this->response(
                 SocialProviderResponseStatus::UNAUTHORIZED,
                 ['access_token_expired']
             );
         }
 
-        if (isset($response->status) && $response->status === 429) {
+        if ($response->status() === 429) {
             return $this->response(
                 SocialProviderResponseStatus::EXCEEDED_RATE_LIMIT,
                 $this->rateLimitExceedContext($usage['retry_after']),
@@ -64,27 +61,46 @@ trait ManagesRateLimit
             );
         }
 
-        if (isset($response->status) && $response->status === 403) {
+        if ($response->status() === 403) {
+            report(new Exception($response->body() ?: 'X API 403 error'));
+
             return $this->response(
                 SocialProviderResponseStatus::ERROR,
-                ['detail' => $response->detail],
+                ['detail' => $response->problem()?->detail],
                 $rateLimitAboutToBeExceeded,
                 $usage['retry_after']
             );
         }
 
-        if (! isset($response->errors)) {
+        try {
+            $body = $response->object();
+        } catch (UnexpectedResponseException) {
+            report(new Exception("X API returned an unreadable body (HTTP {$response->status()})"));
+
             return $this->response(
-                SocialProviderResponseStatus::OK,
-                $okResult ? $okResult() : Arr::wrap($response),
+                SocialProviderResponseStatus::ERROR,
+                [],
                 $rateLimitAboutToBeExceeded,
                 $usage['retry_after']
             );
         }
+
+        // Errors next to `data` are partial: X still returns the resources it could, and flags only
+        // the fields it refused (e.g. non_public_metrics on tweets older than 30 days).
+        if ($response->isSuccessful() && (! isset($body->errors) || isset($body->data))) {
+            return $this->response(
+                SocialProviderResponseStatus::OK,
+                $okResult ? $okResult($body) : Arr::wrap($body),
+                $rateLimitAboutToBeExceeded,
+                $usage['retry_after']
+            );
+        }
+
+        report(new Exception($response->body() ?: 'X API error'));
 
         return $this->response(
             SocialProviderResponseStatus::ERROR,
-            Arr::wrap($response),
+            Arr::wrap($body),
             $rateLimitAboutToBeExceeded,
             $usage['retry_after']
         );

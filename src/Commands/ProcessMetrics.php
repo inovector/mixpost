@@ -4,7 +4,9 @@ namespace Inovector\Mixpost\Commands;
 
 use Illuminate\Console\Command;
 use Inovector\Mixpost\Concerns\AccountsOption;
+use Inovector\Mixpost\SocialProviders\Bluesky\Jobs\ProcessBlueskyMetricsJob;
 use Inovector\Mixpost\SocialProviders\Mastodon\Jobs\ProcessMastodonMetricsJob;
+use Inovector\Mixpost\SocialProviders\Pixelfed\Jobs\ProcessPixelfedMetricsJob;
 use Inovector\Mixpost\SocialProviders\Twitter\Jobs\ProcessTwitterMetricsJob;
 
 class ProcessMetrics extends Command
@@ -21,6 +23,8 @@ class ProcessMetrics extends Command
             $job = match ($account->provider) {
                 'twitter' => ProcessTwitterMetricsJob::class,
                 'mastodon' => ProcessMastodonMetricsJob::class,
+                'pixelfed' => ProcessPixelfedMetricsJob::class,
+                'bluesky' => ProcessBlueskyMetricsJob::class,
                 default => null,
             };
 

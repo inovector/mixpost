@@ -113,3 +113,16 @@ export function convertTime24to12(time24h, customFormat = 'h:mmaaa') {
 export function toRawIfProxy(obj) {
     return isProxy(obj) ? toRaw(obj) : obj
 }
+
+export function formatNumber(value) {
+  if (!value) return '0'
+
+  if (value >= 1000) {
+    return new Intl.NumberFormat(undefined, {
+      notation: 'compact',
+      maximumFractionDigits: 1
+    }).format(value)
+  }
+
+  return new Intl.NumberFormat().format(value)
+}

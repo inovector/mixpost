@@ -6,13 +6,13 @@ import DialogModal from "@/Components/Modal/DialogModal.vue"
 import Tabs from "@/Components/Navigation/Tabs.vue"
 import Tab from "@/Components/Navigation/Tab.vue"
 import PrimaryButton from "@/Components/Button/PrimaryButton.vue";
-import SecondaryButton from "@/Components/Button/SecondaryButton.vue"
+import TertiaryButton from "@/Components/Button/TertiaryButton.vue"
 import MediaUploads from "@/Components/Media/MediaUploads.vue";
 import MediaStock from "@/Components/Media/MediaStock.vue";
 import MediaGifs from "@/Components/Media/MediaGifs.vue";
 import Preloader from "@/Components/Util/Preloader.vue"
 
-import XIcon from "@/Icons/X.vue"
+import XIcon from "@/Icons/XMarkMini.vue"
 
 const props = defineProps({
     maxSelection: {
@@ -85,46 +85,45 @@ const insert = () => {
 }
 </script>
 <template>
-    <div @click="show = !show">
-        <slot/>
-    </div>
+  <div @click="show = !show">
+    <slot />
+  </div>
 
-    <DialogModal :show="show"
-                 max-width="2xl"
-                 :closeable="true"
-                 :scrollable-body="true"
-                 @close="close">
-        <template #header>
-            Add Media
+  <DialogModal
+    :show="show"
+    max-width="5xl"
+    :closeable="true"
+    :scrollable-body="true"
+    @close="close"
+  >
+    <template #header>Add Media</template>
+
+    <template #body>
+      <Preloader v-if="isDownloading" :opacity="75">Downloading...</Preloader>
+
+      <Tabs>
+        <template v-for="(tabName, tabId) in tabs" :key="tabId">
+          <Tab :active="activeTab === tabId" @click="activeTab = tabId">{{ tabName }}</Tab>
         </template>
+      </Tabs>
 
-        <template #body>
-            <Preloader v-if="isDownloading" :opacity="75">
-                Downloading...
-            </Preloader>
+      <div class="py-base">
+        <component :is="source" ref="sourceProperties" />
+      </div>
+    </template>
 
-            <Tabs>
-                <template v-for="(tabName, tabId) in tabs">
-                    <Tab @click="activeTab = tabId" :active="activeTab === tabId">{{ tabName }}</Tab>
-                </template>
-            </Tabs>
+    <template #footer>
+      <TertiaryButton @click="close">Cancel</TertiaryButton>
 
-            <div class="mt-lg">
-                <component :is="source" ref="sourceProperties"/>
-            </div>
-        </template>
+      <template v-if="selectedItems.length">
+        <TertiaryButton v-tooltip.top="'Dismiss'" size="md" @click="deselectAll">
+          <template #icon>
+            <XIcon />
+          </template>
+        </TertiaryButton>
 
-        <template #footer>
-            <SecondaryButton @click="close" class="mr-xs">Cancel</SecondaryButton>
-
-            <template v-if="selectedItems.length">
-                <SecondaryButton @click="deselectAll" v-tooltip.top="'Dismiss'" class="mr-xs">
-                    <XIcon class="w-5! h-5!"/>
-                </SecondaryButton>
-
-                <PrimaryButton @click="insert">Insert {{ selectedItems.length }} items
-                </PrimaryButton>
-            </template>
-        </template>
-    </DialogModal>
+        <PrimaryButton @click="insert">Insert {{ selectedItems.length }} items</PrimaryButton>
+      </template>
+    </template>
+  </DialogModal>
 </template>

@@ -5,9 +5,9 @@ namespace Inovector\Mixpost\Reports;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Inovector\Mixpost\Abstracts\Report;
-use Inovector\Mixpost\Facades\ServiceManager;
 use Inovector\Mixpost\Models\Account;
 use Inovector\Mixpost\Models\Metric;
+use Inovector\Mixpost\Services\TwitterService;
 
 class TwitterReports extends Report
 {
@@ -16,7 +16,7 @@ class TwitterReports extends Report
         return [
             'metrics' => $this->metrics($account, $period),
             'audience' => $this->audience($account, $period),
-            'tier' => ServiceManager::get('twitter', 'tier') ?? 'legacy',
+            'tier' => TwitterService::getConfiguration('tier'),
         ];
     }
 

@@ -53,10 +53,15 @@ onBeforeUnmount(() => {
 });
 </script>
 <template>
-    <div v-if="currentCharLeft !== null" class="flex justify-center">
-        <div
-            :class="{'text-stone-800': currentCharLeft >= 0, 'text-orange-500': currentCharLeft * 100 / currentCharMaxLimit.limit < 20, 'text-red-500': currentCharLeft < 0}">
-            {{ currentCharLeft }}
-        </div>
+  <div v-if="currentCharLeft !== null" class="flex items-center justify-center tabular-nums text-sm">
+    <div
+      :class="{
+        'text-fg-neutral-primary': currentCharLeft >= 0,
+        'text-fg-warning': currentCharLeft >= 0 && (currentCharLeft * 100) / currentCharMaxLimit.limit < 20,
+        'text-fg-error': currentCharLeft < 0
+      }"
+    >
+      {{ currentCharLeft }}
     </div>
+  </div>
 </template>

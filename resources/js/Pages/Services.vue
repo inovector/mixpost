@@ -1,85 +1,168 @@
 <script setup>
-import {ref, defineAsyncComponent} from "vue";
-import {Head, useForm} from '@inertiajs/vue3';
-import PageHeader from "@/Components/DataDisplay/PageHeader.vue";
-import Tabs from "@/Components/Navigation/Tabs.vue"
-import Tab from "@/Components/Navigation/Tab.vue"
-import ProviderIcon from "@/Components/Account/ProviderIcon.vue";
-import UnsplashIcon from "@/Icons/Unsplash.vue";
-import TenorIcon from "@/Icons/Tenor.vue";
+import AdminLayout from '@/Layouts/Admin.vue'
+import { ref, markRaw, defineAsyncComponent } from 'vue'
+import { Head, useForm } from '@inertiajs/vue3'
+import SidebarContent from '@/Layouts/Child/SidebarContent.vue'
+import PageHeader from '@/Components/DataDisplay/PageHeader.vue'
+import MenuItem from '@/Components/Sidebar/MenuItem.vue'
+import MenuGroupHeader from '@/Components/Sidebar/MenuGroupHeader.vue'
+import MenuGroupBody from '@/Components/Sidebar/MenuGroupBody.vue'
+import FacebookIcon from '@/Icons/Facebook.vue'
+import TwitterIcon from '@/Icons/Twitter.vue'
+import UnsplashIcon from '@/Icons/Unsplash.vue'
+import GiphyIcon from '@/Icons/Giphy.vue'
+import BlueskyIcon from '@/Icons/Bluesky.vue'
+import MastodonIcon from '@/Icons/Mastodon.vue'
+import PixelfedIcon from '@/Icons/Pixelfed.vue'
 
-const TwitterServiceForm = defineAsyncComponent(() => import("@/Components/ServiceForm/TwitterServiceForm.vue"));
-const FacebookServiceForm = defineAsyncComponent(() => import("@/Components/ServiceForm/FacebookServiceForm.vue"));
-const UnsplashServiceForm = defineAsyncComponent(() => import("@/Components/ServiceForm/UnsplashServiceForm.vue"));
-const TenorServiceForm = defineAsyncComponent(() => import("@/Components/ServiceForm/TenorServiceForm.vue"));
+defineOptions({ layout: AdminLayout })
 
-const pageTitle = 'Third Party Services';
+const TwitterServiceForm = defineAsyncComponent(
+  () => import('@/Components/ServiceForm/TwitterServiceForm.vue')
+)
+const FacebookServiceForm = defineAsyncComponent(
+  () => import('@/Components/ServiceForm/FacebookServiceForm.vue')
+)
+const BlueskyServiceForm = defineAsyncComponent(
+  () => import('@/Components/ServiceForm/BlueskyServiceForm.vue')
+)
+const ServerAppsManager = defineAsyncComponent(
+  () => import('@/Components/ServiceForm/ServerAppsManager.vue')
+)
+const UnsplashServiceForm = defineAsyncComponent(
+  () => import('@/Components/ServiceForm/UnsplashServiceForm.vue')
+)
+const GiphyServiceForm = defineAsyncComponent(
+  () => import('@/Components/ServiceForm/GiphyServiceForm.vue')
+)
 
-const props = defineProps(['services'])
+const pageTitle = 'Third Party Services'
 
-const form = useForm(props.services);
+const props = defineProps(['services', 'mastodonServers', 'pixelfedServers'])
 
-const tab = ref('facebook');
+const form = useForm(props.services)
+
+const tab = ref('facebook')
+
+const tabGroups = [
+  {
+    label: 'Social platforms',
+    items: [
+      {
+        key: 'facebook',
+        label: 'Facebook',
+        icon: markRaw(FacebookIcon),
+        iconClass: 'text-facebook'
+      },
+      {
+        key: 'twitter',
+        label: 'X',
+        icon: markRaw(TwitterIcon),
+        iconClass: 'text-fg-neutral-primary'
+      },
+      {
+        key: 'bluesky',
+        label: 'Bluesky',
+        icon: markRaw(BlueskyIcon),
+        iconClass: 'text-bluesky'
+      },
+      {
+        key: 'mastodon',
+        label: 'Mastodon',
+        icon: markRaw(MastodonIcon),
+        iconClass: 'text-mastodon'
+      },
+      {
+        key: 'pixelfed',
+        label: 'Pixelfed',
+        icon: markRaw(PixelfedIcon),
+        iconClass: 'text-pixelfed'
+      }
+    ]
+  },
+  {
+    label: 'Media',
+    items: [
+      {
+        key: 'unsplash',
+        label: 'Unsplash',
+        icon: markRaw(UnsplashIcon),
+        iconClass: 'text-fg-neutral-primary'
+      },
+      { key: 'giphy', label: 'Giphy', icon: markRaw(GiphyIcon), iconClass: '' }
+    ]
+  }
+]
 </script>
 <template>
-    <Head :title="pageTitle"/>
+  <Head :title="pageTitle" />
 
-    <div class="row-py w-full mx-auto">
-        <PageHeader :title="pageTitle">
-            <template #description>
-                This page is for storing the credentials for third party services.
+  <SidebarContent>
+    <template #sidebar>
+      <div v-for="group in tabGroups" :key="group.label">
+        <MenuGroupHeader class="mb-s">{{ group.label }}</MenuGroupHeader>
+
+        <MenuGroupBody>
+          <MenuItem
+            v-for="item in group.items"
+            :key="item.key"
+            :active="tab === item.key"
+            role="tab"
+            :aria-selected="tab === item.key ? 'true' : 'false'"
+            @click="tab = item.key"
+          >
+            <template #icon>
+              <component :is="item.icon" :class="item.iconClass" />
             </template>
-        </PageHeader>
+            {{ item.label }}
+          </MenuItem>
+        </MenuGroupBody>
+      </div>
+    </template>
 
-        <div class="w-full row-px mb-lg">
-            <Tabs class="overflow-x-auto flex-nowrap! 2xl:flex-wrap! 2xl:gap-sm max-w-full w-full">
-                <Tab @click="tab = 'facebook'" :active="tab === 'facebook'">
-                    <template #icon>
-                        <ProviderIcon provider="facebook"/>
-                    </template>
+    <PageHeader
+      :title="pageTitle"
+      description="This page is for storing the credentials for third party services."
+    />
 
-                    Facebook
-                </Tab>
+    <template v-if="tab === 'facebook'">
+      <FacebookServiceForm :form="form.facebook" />
+    </template>
 
-                <Tab @click="tab = 'twitter'" :active="tab === 'twitter'">
-                    <template #icon>
-                        <ProviderIcon provider="twitter"/>
-                    </template>
-                    X
-                </Tab>
+    <template v-if="tab === 'twitter'">
+      <TwitterServiceForm :form="form.twitter" />
+    </template>
 
-                <Tab @click="tab = 'unsplash'" :active="tab === 'unsplash'">
-                    <template #icon>
-                        <UnsplashIcon class="text-black"/>
-                    </template>
-                    Unsplash
-                </Tab>
+    <template v-if="tab === 'bluesky'">
+      <BlueskyServiceForm :form="form.bluesky" />
+    </template>
 
-                <Tab @click="tab = 'tenor'" :active="tab === 'tenor'">
-                    <template #icon>
-                        <TenorIcon/>
-                    </template>
-                    Tenor
-                </Tab>
-            </Tabs>
-        </div>
+    <template v-if="tab === 'mastodon'">
+      <ServerAppsManager
+        provider="mastodon"
+        name="Mastodon"
+        :servers="mastodonServers"
+        delete-route="mixpost.services.deleteMastodonService"
+        recreate-route="mixpost.services.recreateMastodonService"
+      />
+    </template>
 
-        <div class="row-px">
-            <template v-if="tab === 'facebook'">
-                <FacebookServiceForm :form="form.facebook"/>
-            </template>
+    <template v-if="tab === 'pixelfed'">
+      <ServerAppsManager
+        provider="pixelfed"
+        name="Pixelfed"
+        :servers="pixelfedServers"
+        delete-route="mixpost.services.deletePixelfedService"
+        recreate-route="mixpost.services.recreatePixelfedService"
+      />
+    </template>
 
-            <template v-if="tab === 'twitter'">
-                <TwitterServiceForm :form="form.twitter"/>
-            </template>
+    <template v-if="tab === 'unsplash'">
+      <UnsplashServiceForm :form="form.unsplash" />
+    </template>
 
-            <template v-if="tab === 'unsplash'">
-                <UnsplashServiceForm :form="form.unsplash"/>
-            </template>
-
-            <template v-if="tab === 'tenor'">
-                <TenorServiceForm :form="form.tenor"/>
-            </template>
-        </div>
-    </div>
+    <template v-if="tab === 'giphy'">
+      <GiphyServiceForm :form="form.giphy" />
+    </template>
+  </SidebarContent>
 </template>

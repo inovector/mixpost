@@ -4,11 +4,8 @@ namespace Inovector\Mixpost\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Inovector\Mixpost\Contracts\ProviderReports;
 use Inovector\Mixpost\Models\Account;
-use Inovector\Mixpost\Reports\FacebookPageReports;
-use Inovector\Mixpost\Reports\MastodonReports;
-use Inovector\Mixpost\Reports\TwitterReports;
+use Inovector\Mixpost\Reports\AccountReports;
 
 class Reports extends FormRequest
 {
@@ -24,23 +21,6 @@ class Reports extends FormRequest
     {
         $account = Account::find($this->get('account_id'));
 
-        $providerReports = match ($account->provider) {
-            'twitter' => TwitterReports::class,
-            'facebook_page' => FacebookPageReports::class,
-            'mastodon' => MastodonReports::class,
-            default => null
-        };
-
-        if (! $providerReports) {
-            return [];
-        }
-
-        $providerReports = (new $providerReports);
-
-        if (! $providerReports instanceof ProviderReports) {
-            throw new \Exception('The provider reports must be an instance of ProviderReports');
-        }
-
-        return $providerReports($account, $this->get('period', ''));
+        return (new AccountReports)($account, $this->get('period', ''));
     }
 }

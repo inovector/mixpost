@@ -29,15 +29,15 @@ class TwitterService extends Service
         return [
             'client_id' => ['required'],
             'client_secret' => ['required'],
-            'tier' => ['required', Rule::in(['legacy', 'free', 'basic', 'pay_as_you_go'])],
+            'tier' => ['required', Rule::in(['free', 'basic', 'pay_as_you_go'])],
         ];
     }
 
     public static function formMessages(): array
     {
         return [
-            'client_id' => 'The API Key is required.',
-            'client_secret' => 'The API Secret is required.',
+            'client_id' => 'The Client ID is required.',
+            'client_secret' => 'The Client Secret is required.',
             'tier' => 'Tier is invalid.',
         ];
     }

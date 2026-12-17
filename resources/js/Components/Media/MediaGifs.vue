@@ -1,78 +1,88 @@
 <script setup>
-import {computed, onMounted} from "vue";
-import {usePage, Link} from "@inertiajs/vue3";
-import useMedia from "@/Composables/useMedia";
-import MediaSelectable from "@/Components/Media/MediaSelectable.vue";
-import MediaFile from "@/Components/Media/MediaFile.vue";
-import Masonry from "@/Components/Layout/Masonry.vue";
-import SearchInput from "@/Components/Util/SearchInput.vue";
-import MediaCredit from "@/Components/Media/MediaCredit.vue";
-import NoResult from "@/Components/Util/NoResult.vue";
-import Alert from "@/Components/Util/Alert.vue";
-import PrimaryButton from "@/Components/Button/PrimaryButton.vue";
+import { computed, onMounted } from 'vue'
+import { usePage } from '@inertiajs/vue3'
+import useMedia from '@/Composables/useMedia'
+import MediaSelectable from '@/Components/Media/MediaSelectable.vue'
+import MediaFile from '@/Components/Media/MediaFile.vue'
+import Masonry from '@/Components/Layout/Masonry.vue'
+import SearchInput from '@/Components/Util/SearchInput.vue'
+import MediaCredit from '@/Components/Media/MediaCredit.vue'
+import NoResult from '@/Components/Util/NoResult.vue'
+import Alert from '@/Components/Util/Alert.vue'
+import PrimaryButton from '@/Components/Button/PrimaryButton.vue'
+import GiphyLogoImg from '@img/giphy.png'
 
 const props = defineProps({
-    columns: {
-        type: Number,
-        default: 3
-    }
+  columns: {
+    type: Number,
+    default: 3
+  }
 })
 
 const enabled = computed(() => {
-    return usePage().props.is_configured_service.tenor;
+  return usePage().props.is_configured_service.giphy
 })
 
 const {
-    isLoaded,
-    keyword,
-    page,
-    items,
-    endlessPagination,
-    selected,
-    toggleSelect,
-    deselectAll,
-    isSelected,
-    createObserver
-} = useMedia('mixpost.media.fetchGifs');
+  isLoaded,
+  keyword,
+  items,
+  endlessPagination,
+  selected,
+  toggleSelect,
+  deselectAll,
+  isSelected,
+  createObserver
+} = useMedia('mixpost.media.fetchGifs')
 
 onMounted(() => {
-    if (enabled.value) {
-        createObserver();
-    }
-});
+  if (enabled.value) {
+    createObserver()
+  }
+})
 
-defineExpose({selected, deselectAll})
+defineExpose({ selected, deselectAll })
 </script>
 <template>
-    <div v-if="enabled">
-        <SearchInput v-model="keyword" placeholder="Search Tenor GIFs"/>
+  <div v-if="enabled">
+    <SearchInput v-model="keyword" placeholder="Search GIPHY" />
 
-        <div v-if="items.length" class="mt-lg">
-            <Masonry :items="items" :columns="columns">
-                <template #default="{item}">
-                    <MediaSelectable v-if="item" :active="isSelected(item)" @click="toggleSelect(item)">
-                        <MediaFile :media="item" :key="item.id" class="group">
-                            <MediaCredit>
-                                GIF from Tenor
-                            </MediaCredit>
-                        </MediaFile>
-                    </MediaSelectable>
-                </template>
-            </Masonry>
-        </div>
-
-        <NoResult v-if="isLoaded && !items.length" class="mt-lg">No GIFs found.</NoResult>
-
-        <div ref="endlessPagination" class="-z-10 w-full"/>
+    <div class="mt-m flex justify-end">
+      <img :src="GiphyLogoImg" alt="Powered by GIPHY" class="h-5" />
     </div>
 
-    <template v-if="!enabled">
-        <Alert variant="warning" :closeable="false">
-            You have not configured Tenor service.
-        </Alert>
+    <div v-if="items.length" class="mt-base">
+      <Masonry :items="items" :columns="columns">
+        <template #default="{ item }">
+          <MediaSelectable
+            v-if="item"
+            :active="isSelected(item)"
+            :has-selection="selected.length > 0"
+            @click="toggleSelect(item)"
+          >
+            <MediaFile :key="item.id" :media="item">
+              <template #credit>
+                <MediaCredit>
+                  GIF from
+                  <a :href="item.credit_url" target="_blank" class="link" @click.stop>GIPHY</a>
+                </MediaCredit>
+              </template>
+            </MediaFile>
+          </MediaSelectable>
+        </template>
+      </Masonry>
+    </div>
 
-        <Link :href="route('mixpost.services.index')" class="block mt-md">
-            <PrimaryButton>Click to configure</PrimaryButton>
-        </Link>
-    </template>
+    <NoResult v-if="isLoaded && !items.length" class="mt-base">No GIFs found.</NoResult>
+
+    <div ref="endlessPagination" class="-z-10 w-full" />
+  </div>
+
+  <template v-if="!enabled">
+    <Alert variant="warning" :closeable="false">You have not configured Giphy service.</Alert>
+
+    <PrimaryButton :href="route('mixpost.services.index')" class="mt-m w-fit">
+      Click to configure
+    </PrimaryButton>
+  </template>
 </template>

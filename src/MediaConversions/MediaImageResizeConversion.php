@@ -4,7 +4,8 @@ namespace Inovector\Mixpost\MediaConversions;
 
 use Inovector\Mixpost\Abstracts\MediaConversion;
 use Inovector\Mixpost\Support\MediaConversionData;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\Drivers\Gd\Driver as GdDriver;
+use Intervention\Image\ImageManager;
 
 class MediaImageResizeConversion extends MediaConversion
 {
@@ -46,14 +47,15 @@ class MediaImageResizeConversion extends MediaConversion
         // TODO: Check if works with S3 driver
         $content = $this->filesystem($this->getFromDisk())->get($this->getFilepath());
 
-        $image = Image::make($content);
+        $convert = ImageManager::usingDriver(GdDriver::class)
+            ->decode($content)
+            ->scaleDown(
+                $this->width !== null ? (int) $this->width : null,
+                $this->height !== null ? (int) $this->height : null,
+            )
+            ->encode();
 
-        $convert = $image->resize($this->width, $this->height, function ($constraint) {
-            $constraint->aspectRatio();
-            $constraint->upsize();
-        })->encode();
-
-        $this->filesystem()->put($this->getPath(), $convert->getEncoded(), 'public');
+        $this->filesystem()->put($this->getPath(), $convert->toString(), 'public');
 
         return MediaConversionData::conversion($this);
     }

@@ -11,16 +11,13 @@ import ConfirmationModal from "@/Components/Modal/ConfirmationModal.vue";
 import PrimaryButton from "@/Components/Button/PrimaryButton.vue"
 import SecondaryButton from "@/Components/Button/SecondaryButton.vue"
 import PickTime from "@/Components/Package/PickTime.vue"
-import PostTags from "@/Components/Post/PostTags.vue"
 import Badge from "@/Components/DataDisplay/Badge.vue";
 import ProviderIcon from "@/Components/Account/ProviderIcon.vue";
-import CalendarIcon from "@/Icons/Calendar.vue"
-import PaperAirplaneIcon from "@/Icons/PaperAirplane.vue"
-import XIcon from "@/Icons/X.vue"
-import WarningButton from "../Button/WarningButton.vue";
-import Forward from "../../Icons/Forward.vue";
-import UpgradePro from "../Pro/UpgradePro.vue";
-import ProLabel from "../Pro/ProLabel.vue";
+import CalendarIcon from "@/Icons/CalendarMini.vue"
+import PureButton from "@/Components/Button/PureButton.vue"
+import TertiaryButton from "@/Components/Button/TertiaryButton.vue"
+import PaperAirplaneIcon from "@/Icons/PaperAirplaneMini.vue"
+import XIcon from "@/Icons/XMarkMini.vue"
 
 const props = defineProps({
     form: {
@@ -107,82 +104,98 @@ const accounts = computed(() => {
 })
 </script>
 <template>
-    <div class="w-full flex items-center justify-end bg-stone-500 border-t border-gray-200 z-10">
-        <div class="py-4 flex items-center space-x-xs row-px">
-            <PostTags :items="form.tags" @update="form.tags = $event"/>
+  <div class="w-full flex items-center border-t border-border">
+    <div class="w-full px-base h-nav flex items-center justify-end gap-xs">
+      <div v-if="editAllowed" class="group relative flex items-center" role="group">
+        <SecondaryButton
+          size="md"
+          :hidden-text-on-small-screen="true"
+          :class="{
+            'normal-case!': scheduleTime,
+            'group-hover:bg-container-secondary-hover pointer-coarse:pe-10!': scheduleTime && canSchedule
+          }"
+          @click="timePicker = true"
+        >
+          <template #icon>
+            <CalendarIcon />
+          </template>
 
-            <div class="flex items-center" role="group">
-                <SecondaryButton size="md"
-                                 :class="{'normal-case! border-r-indigo-800 rounded-r-none': scheduleTime, 'rounded-r-lg!': !canSchedule}"
-                                 @click="timePicker = true">
-                    <CalendarIcon class="sm:mr-xs"/>
-                    <span class="hidden sm:block">{{ scheduleTime ? scheduleTime : 'Pick time' }}</span>
-                </SecondaryButton>
+          {{ scheduleTime ? scheduleTime : 'Pick time' }}
+        </SecondaryButton>
 
-                <template v-if="scheduleTime && canSchedule">
-                    <SecondaryButton size="md"
-                                     @click="clearScheduleTime"
-                                     v-tooltip="'Clear time'"
-                                     class="rounded-l-none border-l-0 hover:text-red-500 px-2!">
-                        <XIcon/>
-                    </SecondaryButton>
-                </template>
-
-                <PickTime :show="timePicker"
-                          :date="form.date"
-                          :time="form.time"
-                          :isSubmitActive="editAllowed"
-                          @close="timePicker = false"
-                          @update="form.date = $event.date; form.time = $event.time;"/>
-            </div>
-
-            <template v-if="editAllowed">
-                <PrimaryButton @click="scheduleTime ? schedule() : confirmationPostNow = true"
-                               :disabled="!canSchedule || isLoading"
-                               :isLoading="isLoading"
-                               size="md">
-                    <PaperAirplaneIcon class="mr-xs"/>
-                    {{ scheduleTime ? 'Schedule' : 'Post now' }}
-                </PrimaryButton>
-
-                <UpgradePro>
-                    <template #trigger>
-                        <WarningButton
-                            :hiddenTextOnSmallScreen="true"
-                            :disabled="!canSchedule || isLoading"
-                            size="md">
-                            <template #icon>
-                                <Forward/>
-                            </template>
-
-                            Add to queue
-
-                            <ProLabel/>
-                        </WarningButton>
-                    </template>
-                </UpgradePro>
+        <!-- Laid over the end of the time rather than beside it, so the button keeps the width of the
+             time alone. -->
+        <div
+          v-if="scheduleTime && canSchedule"
+          class="absolute inset-y-px end-px flex items-center ps-s pe-xxs rounded-e-default bg-[linear-gradient(to_left,var(--color-container-secondary-hover)_65%,transparent),linear-gradient(to_left,var(--color-surface)_65%,transparent)] pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity ease-in-out duration-200"
+        >
+          <PureButton
+            v-tooltip="'Clear time'"
+            aria-label="Clear time"
+            destructive-on-hover
+            class="p-xxs! rounded-square group-hover:pointer-events-auto group-focus-within:pointer-events-auto pointer-coarse:pointer-events-auto"
+            @click="clearScheduleTime"
+          >
+            <template #icon>
+              <XIcon />
             </template>
+          </PureButton>
         </div>
+      </div>
 
-        <ConfirmationModal :show="confirmationPostNow" @close="confirmationPostNow = false">
-            <template #header>
-                Confirm publication
-            </template>
-            <template #body>
-                This post will be immediately published to the following social accounts. Are you sure?
+      <!-- A locked schedule is information, not an action: the time is shown without a way in -->
+      <div v-else-if="scheduleTime" class="flex items-center gap-xxs px-xs text-fg-neutral-primary">
+        <CalendarIcon />
+        {{ scheduleTime }}
+      </div>
 
-                <div class="mt-sm flex flex-wrap items-center gap-xs">
-                    <Badge v-for="account in accounts" :key="account.id">
-                        <ProviderIcon :provider="account.provider" class="w-4! h-4! mr-xs"/>
-                        {{ account.name }}
-                    </Badge>
-                </div>
-            </template>
-            <template #footer>
-                <SecondaryButton @click="confirmationPostNow = false" class="mr-xs">Cancel</SecondaryButton>
-                <PrimaryButton :disabled="isLoading" :isLoading="isLoading" @click="schedule(true)">Post now
-                </PrimaryButton>
-            </template>
-        </ConfirmationModal>
+      <PickTime
+        :show="timePicker"
+        :date="form.date"
+        :time="form.time"
+        :is-submit-active="editAllowed"
+        @close="timePicker = false"
+        @update="
+          form.date = $event.date;
+          form.time = $event.time
+        "
+      />
+
+      <template v-if="editAllowed">
+        <PrimaryButton
+          :hidden-text-on-small-screen="true"
+          :disabled="!canSchedule || isLoading"
+          :is-loading="isLoading"
+          size="md"
+          @click="scheduleTime ? schedule() : (confirmationPostNow = true)"
+        >
+          <template #icon>
+            <PaperAirplaneIcon />
+          </template>
+
+          {{ scheduleTime ? 'Schedule' : 'Post now' }}
+        </PrimaryButton>
+      </template>
     </div>
+
+    <ConfirmationModal :show="confirmationPostNow" @close="confirmationPostNow = false">
+      <template #header>Confirm publication</template>
+      <template #body>
+        This post will be immediately published to the following social accounts. Are you sure?
+
+        <div class="mt-s flex flex-wrap items-center gap-xs">
+          <Badge v-for="account in accounts" :key="account.id">
+            <ProviderIcon :provider="account.provider" class="w-4! h-4! mr-xs" />
+            {{ account.name }}
+          </Badge>
+        </div>
+      </template>
+      <template #footer>
+        <TertiaryButton @click="confirmationPostNow = false">Cancel</TertiaryButton>
+        <PrimaryButton :disabled="isLoading" :is-loading="isLoading" @click="schedule(true)">
+          Post now
+        </PrimaryButton>
+      </template>
+    </ConfirmationModal>
+  </div>
 </template>

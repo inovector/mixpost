@@ -1,0 +1,35 @@
+<script setup>
+import { ref } from 'vue'
+import PlayIcon from '@/Icons/Play.vue'
+
+const isOpen = ref(false)
+
+defineProps({
+  media: {
+    type: Object,
+    required: true
+  }
+})
+</script>
+<template>
+  <div class="h-[308.25px]">
+    <div class="w-full h-full inset-0 bg-black relative">
+      <div v-if="!isOpen" class="w-full h-full absolute flex items-center justify-center">
+        <button
+          aria-label="Play"
+          class="w-16 h-16 border-2 border-white rounded-full flex items-center justify-center text-white bg-black/50"
+          @click="isOpen = true"
+        >
+          <PlayIcon class="w-10! h-10!" />
+        </button>
+      </div>
+
+      <img v-if="!isOpen" :src="media.thumb_url" draggable="false" class="h-full mx-auto" alt="Image" />
+
+      <video v-if="isOpen" class="w-auto h-full mx-auto" controls autoplay>
+        <source :src="media.url" :type="media.mime_type" />
+        Your browser does not support the video tag.
+      </video>
+    </div>
+  </div>
+</template>

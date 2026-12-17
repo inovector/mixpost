@@ -1,89 +1,16 @@
 @import './fonts.css' layer(base);
+@import './transition.css' layer(base);
 @import './custom.css';
 
 @import 'tailwindcss';
+@import './theme.css';
+@import './themeDefaults.css';
 
 @plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/aspect-ratio';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../views/**/*.blade.php';
-
-@theme {
-  --font-sans:
-    Inter, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
-    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-
-  --color-stone-50: #ffffff;
-  --color-stone-100: #ffffff;
-  --color-stone-200: #fcfcfc;
-  --color-stone-300: #fcfcfc;
-  --color-stone-400: #fafafa;
-  --color-stone-500: #fafafa;
-  --color-stone-600: #c7c7c7;
-  --color-stone-700: #969696;
-  --color-stone-800: #636363;
-  --color-stone-900: #333333;
-
-  --color-red-50: #fdeded;
-  --color-red-100: #fbdadc;
-  --color-red-200: #f7b6b9;
-  --color-red-300: #f3969a;
-  --color-red-400: #ef7177;
-  --color-red-500: #eb4d55;
-  --color-red-600: #e11923;
-  --color-red-700: #aa131b;
-  --color-red-800: #6e0c11;
-  --color-red-900: #370609;
-
-  --color-orange-50: #fff5eb;
-  --color-orange-100: #ffeedb;
-  --color-orange-200: #ffdeb8;
-  --color-orange-300: #ffcd94;
-  --color-orange-400: #ffbc70;
-  --color-orange-500: #ffab4c;
-  --color-orange-600: #ff8d0a;
-  --color-orange-700: #c76a00;
-  --color-orange-800: #854700;
-  --color-orange-900: #422300;
-
-  --color-cyan-50: #f1fdfe;
-  --color-cyan-100: #e7fbfd;
-  --color-cyan-200: #d0f7fb;
-  --color-cyan-300: #b4f2f9;
-  --color-cyan-400: #9ceef7;
-  --color-cyan-500: #84e9f5;
-  --color-cyan-600: #3edeef;
-  --color-cyan-700: #11bcd0;
-  --color-cyan-800: #0b818e;
-  --color-cyan-900: #064047;
-
-  --color-indigo-50: #edecf8;
-  --color-indigo-100: #dcdaf1;
-  --color-indigo-200: #b8b4e4;
-  --color-indigo-300: #958fd6;
-  --color-indigo-400: #726ac8;
-  --color-indigo-500: #4f46bb;
-  --color-indigo-600: #3f3795;
-  --color-indigo-700: #2f2970;
-  --color-indigo-800: #1f1b4b;
-  --color-indigo-900: #100e25;
-
-  --color-facebook: #1877f2;
-  --color-twitter: #000000;
-  --color-mastodon: #6364ff;
-
-  --shadow-mix: 0 5px 10px rgb(55 55 89 / 8%);
-
-  --spacing-xs: 0.5rem;
-  --spacing-sm: 0.75rem;
-  --spacing-md: 1rem;
-  --spacing-lg: 1.5rem;
-  --spacing-xl: 2rem;
-  --spacing-2xl: 2.5rem;
-
-  --grid-template-columns-week-time-sm: 48px repeat(7, 1fr);
-  --grid-template-columns-week-time: 70px repeat(7, 1fr);
-}
 
 /*
   The default border color has changed to `currentColor` in Tailwind CSS v4,
@@ -98,16 +25,109 @@
   If you'd like to continue using cursor: pointer by default, add these base styles to your CSS: cursor: pointer;
 */
 @layer base {
-    *,
-    ::after,
-    ::before,
-    ::backdrop,
-    ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-border, currentColor);
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* The ground behind everything, so short pages match the theme. The shell is bound to the
+     viewport and every list scrolls inside it, so the scroll one has left over stops there
+     instead of reaching the document and dragging the whole app off its own edge. */
+  html {
+    background-color: var(--color-canvas);
+    overscroll-behavior: none;
+  }
+
+  /* @tailwindcss/forms gives every placeholder its fixed gray-500, which falls under 4.5:1 on a
+     dark ground. `:root` outranks its `input::placeholder`, whatever order the two load in. */
+  :root ::placeholder {
+    color: var(--color-fg-neutral-tertiary);
+    opacity: 1;
+  }
+
+  /* @tailwindcss/forms paints unchecked boxes white; on a dark ground they take the surface. */
+  [data-appearance='dark']
+    :is([type='checkbox']:not(:checked, :indeterminate), [type='radio']:not(:checked)) {
+    background-color: var(--color-surface);
+  }
+
+  /* @tailwindcss/forms draws the check, dash and dot as white SVGs, which vanish on a light primary.
+     The same shapes are masked onto a pseudo-element instead, painted in the primary's context color. */
+  @media (forced-colors: none) {
+    :is([type='checkbox']:is(:checked, :indeterminate), [type='radio']:checked) {
+      position: relative;
+      background-image: none;
     }
 
-    button:not(:disabled),
-    [role="button"]:not(:disabled) {
-        cursor: pointer;
+    :is([type='checkbox']:is(:checked, :indeterminate), [type='radio']:checked)::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      background-color: var(--color-primary-context);
+      mask-position: center;
+      mask-size: 100% 100%;
+      mask-repeat: no-repeat;
     }
+
+    [type='checkbox']:checked::before {
+      mask-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+    }
+
+    [type='checkbox']:indeterminate::before {
+      mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 16'%3e%3cpath stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 8h8'/%3e%3c/svg%3e");
+    }
+
+    [type='radio']:checked::before {
+      mask-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='8' cy='8' r='3'/%3e%3c/svg%3e");
+    }
+
+    /* A disabled checkbox drops the primary fill for a neutral one, so its mark goes neutral too. */
+    [type='checkbox']:disabled::before {
+      background-color: var(--color-fg-neutral-secondary);
+    }
+  }
+}
+
+/* @tailwindcss/forms hardcodes its sizing (spacing[2]/spacing[3] and the default
+   1rem font size), so it cannot be configured — these rules restate it once for
+   every form control. The components layer sits after the plugin's base rules and
+   before utilities, so per-instance utility classes still win. */
+@layer components {
+  input:where(
+    [type='text'],
+    :not([type]),
+    [type='email'],
+    [type='url'],
+    [type='password'],
+    [type='number'],
+    [type='date'],
+    [type='datetime-local'],
+    [type='month'],
+    [type='search'],
+    [type='tel'],
+    [type='time'],
+    [type='week']
+  ),
+  select,
+  textarea {
+    padding-inline: --spacing(3);
+    padding-block: --spacing(1.5);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  /* Chrome and Safari ignore line-height on select, so its height has to be explicit
+     to match the inputs. padding-right keeps the plugin's room for the arrow. */
+  select:where(:not([multiple], [size]:not([size='1']))) {
+    height: --spacing(9);
+    padding-right: --spacing(10);
+  }
 }

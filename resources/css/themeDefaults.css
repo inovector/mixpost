@@ -1,0 +1,39 @@
+/* The values Mixpost Pro injects at runtime from the active theme (partial/theme.blade.php).
+   Lite has no theming, so it pins those of Pro's default preset, "sand". */
+:root {
+  --color-primary-50: #ECEBF5;
+  --color-primary-100: #D9D7EA;
+  --color-primary-200: #B2AFD5;
+  --color-primary-500: #3F3896;
+  --color-primary-700: #26225A;
+  --color-primary-800: #19163C;
+  --color-primary-900: #0D0B1E;
+  --color-primary-context: #ffffff;
+  --color-primary-hover-toward: #000000;
+  --color-accent: #84E9F5;
+  --color-canvas: #FFFFFF;
+  --theme-navigation: #F7F4F0;
+  --radius-default: 0px;
+}
+
+/* The same preset's dark values: the neutrals flip in theme.css, these are the theme's own. */
+:root[data-appearance='dark'] {
+  --color-primary-50: #302F3E;
+  --color-primary-100: #3D3B53;
+  --color-primary-200: #514F75;
+  --color-primary-500: #9C96EE;
+  --color-primary-700: #B5B0F2;
+  --color-primary-800: #C4C0F5;
+  --color-primary-900: #D2D0F7;
+  --color-primary-context: #000000;
+  --color-primary-hover-toward: #ffffff;
+  --color-accent: #4FC9D9;
+  /* The :root block above sets a white canvas, which would win over theme.css's dark one. */
+  --color-canvas: #131315;
+  --theme-navigation: #211E1B;
+}
+
+:root:not([data-appearance='dark']) .focus\:ring-primary-200:focus,
+:root:not([data-appearance='dark']) .ring-primary-200 {
+  --tw-ring-color: rgba(178, 175, 213, 0.5) !important;
+}

@@ -5,9 +5,11 @@ import {router} from "@inertiajs/vue3";
 import {format} from "date-fns";
 import {cloneDeep, pickBy, throttle} from "lodash";
 import useSettings from "@/Composables/useSettings";
+import useCalendarDragDrop from "@/Composables/useCalendarDragDrop";
 import CalendarMonth from "@/Components/Calendar/Month/CalendarMonth.vue";
 import CalendarWeek from "@/Components/Calendar/Week/CalendarWeek.vue";
 import CalendarToolbar from "@/Components/Calendar/CalendarToolbar.vue";
+import PageHeader from "@/Components/DataDisplay/PageHeader.vue";
 
 const props = defineProps({
     posts: {
@@ -42,6 +44,7 @@ const filter = ref({
 
 provide('calendarType', type);
 provide('calendarFilter', filter);
+provide('calendarDragDrop', useCalendarDragDrop(timeZone));
 
 const isCalendarMonthType = computed(() => {
     return type.value === 'month';
@@ -82,6 +85,8 @@ const fetchPostsThrottle = throttle((data) => {
 </script>
 <template>
     <Head title="Schedule"/>
+
+    <PageHeader title="Calendar"/>
 
     <CalendarMonth v-if="isCalendarMonthType"
                    :initialDate="selectedDate"

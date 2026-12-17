@@ -16,7 +16,7 @@ class MediaResource extends JsonResource
             'mime_type' => $this->mime_type,
             'type' => $this->type(),
             'url' => $this->getUrl(),
-            'thumb_url' => $this->isImageGif() ? $this->getUrl() : $this->getThumbUrl(),
+            'thumb_url' => $this->isImageGif() && $this->disk !== 'external_media' ? $this->getUrl() : $this->getThumbUrl(),
             'is_video' => $this->isVideo(),
             'credit_url' => $this->credit_url ?? null,
             'download_data' => $this->download_data ?? null,

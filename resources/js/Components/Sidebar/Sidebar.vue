@@ -1,147 +1,100 @@
 <script setup>
-import {Link} from '@inertiajs/vue3';
-import Logo from "@/Components/DataDisplay/Logo.vue"
-import MenuItem from "@/Components/Sidebar/MenuItem.vue"
-import MenuDelimiter from "@/Components/Sidebar/MenuDelimiter.vue"
-import MenuGroupHeader from "@/Components/Sidebar/MenuGroupHeader.vue"
-import MenuGroupBody from "@/Components/Sidebar/MenuGroupBody.vue"
-import DarkButtonLink from "@/Components/Button/DarkButtonLink.vue"
-import PlusIcon from "@/Icons/Plus.vue"
-import GridIcon from "@/Icons/Grid.vue"
-import CalendarIcon from "@/Icons/Calendar.vue"
-import PhotoIcon from "@/Icons/Photo.vue"
-import ShareIcon from "@/Icons/Share.vue"
-import CogIcon from "@/Icons/Cog.vue"
-import ServerStackIcon from "@/Icons/ServerStack.vue"
-import UserMenu from "../Navigation/UserMenu.vue";
-import QueueList from "../../Icons/QueueList.vue";
-import InformationCircle from "../../Icons/InformationCircle.vue";
-import Document from "../../Icons/Document.vue";
-import ProLabel from "../Pro/ProLabel.vue";
-import UpgradePro from "../Pro/UpgradePro.vue";
+import { Link } from '@inertiajs/vue3'
+import Logo from '@/Components/DataDisplay/Logo.vue'
+import MenuItem from '@/Components/Sidebar/MenuItem.vue'
+import MenuGroupHeader from '@/Components/Sidebar/MenuGroupHeader.vue'
+import MenuGroupBody from '@/Components/Sidebar/MenuGroupBody.vue'
+import PrimaryButton from '@/Components/Button/PrimaryButton.vue'
+import ProLabel from '@/Components/Pro/ProLabel.vue'
+import UpgradePro from '@/Components/Pro/UpgradePro.vue'
+import PlusIcon from '@/Icons/PlusMini.vue'
+import HomeIcon from '@/Icons/Home.vue'
+import ChartBarIcon from '@/Icons/ChartBar.vue'
+import DocumentTextIcon from '@/Icons/DocumentText.vue'
+import CalendarIcon from '@/Icons/Calendar.vue'
+import PhotoIcon from '@/Icons/Photo.vue'
+import ShareIcon from '@/Icons/Share.vue'
 </script>
 <template>
-    <div class="w-full h-full flex flex-col py-2xl bg-white border-r border-gray-200">
-        <div class="relative mb-12 px-xl">
-            <Link :href="route('mixpost.dashboard')">
-                <Logo class="h-12"/>
-            </Link>
-        </div>
-
-        <div class="flex px-xl">
-            <DarkButtonLink :href="route('mixpost.posts.create')" class="w-full">
-                <PlusIcon class="mr-xs"/>
-                Create post
-            </DarkButtonLink>
-        </div>
-
-        <div class="flex flex-col space-y-lg overflow-y-auto px-xl mt-2xl h-full">
-            <MenuGroupBody>
-                <MenuItem :url="route('mixpost.dashboard')" :active="$page.component === 'Dashboard'">
-                    <template #icon>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
-                             stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                  d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>
-                        </svg>
-                    </template>
-                    Dashboard
-                </MenuItem>
-            </MenuGroupBody>
-            <MenuDelimiter/>
-            <MenuGroupHeader :create-url="route('mixpost.posts.create')" class="mt-lg">
-                Content
-                <template #icon>
-                    <PlusIcon/>
-                </template>
-            </MenuGroupHeader>
-            <MenuGroupBody>
-                <MenuItem :url="route('mixpost.posts.index')"
-                          :active="$page.component === 'Posts/Index'">
-                    <template #icon>
-                        <GridIcon/>
-                    </template>
-                    Posts
-                </MenuItem>
-                <MenuItem :url="route('mixpost.calendar')" :active="$page.component === 'Calendar'">
-                    <template #icon>
-                        <CalendarIcon/>
-                    </template>
-                    Calendar
-                </MenuItem>
-                <MenuItem :url="route('mixpost.media.index')" :active="$page.component === 'Media'">
-                    <template #icon>
-                        <PhotoIcon/>
-                    </template>
-                    Media Library
-                </MenuItem>
-            </MenuGroupBody>
-            <MenuDelimiter/>
-            <MenuGroupHeader :create-url="route('mixpost.posts.create')">
-                Configuration
-            </MenuGroupHeader>
-            <MenuGroupBody>
-                <MenuItem :url="route('mixpost.accounts.index')" :active="$page.component === 'Accounts/Accounts'">
-                    <template #icon>
-                        <ShareIcon/>
-                    </template>
-                    Social Accounts
-                </MenuItem>
-                <MenuItem :url="route('mixpost.services.index')" :active="$page.component === 'Services'">
-                    <template #icon>
-                        <ServerStackIcon/>
-                    </template>
-                    Services
-                </MenuItem>
-                <MenuItem :url="route('mixpost.settings.index')" :active="$page.component === 'Settings'">
-                    <template #icon>
-                        <CogIcon/>
-                    </template>
-                    Settings
-                </MenuItem>
-            </MenuGroupBody>
-            <MenuDelimiter/>
-            <MenuGroupHeader>
-                System
-            </MenuGroupHeader>
-            <MenuGroupBody>
-                <MenuItem :url="route('mixpost.system.status')" :active="$page.component === 'System/Status'">
-                    <template #icon>
-                        <InformationCircle/>
-                    </template>
-                    Status
-                </MenuItem>
-                <MenuItem :url="route('mixpost.system.logs.index')" :active="$page.component === 'System/Logs'">
-                    <template #icon>
-                        <Document/>
-                    </template>
-                    Logs
-                </MenuItem>
-                <template v-if="$page.props.app.horizon_path">
-                    <MenuItem :url="`/${$page.props.app.horizon_path}`" :external="true" externalTarget="_blank">
-                        <template #icon>
-                            <QueueList/>
-                        </template>
-                        Laravel Horizon
-                    </MenuItem>
-                </template>
-            </MenuGroupBody>
-        </div>
-
-        <div class="px-xl pt-md mb-[3.0rem]">
-            <UserMenu/>
-        </div>
-
-        <div class="absolute bottom-0 mb-sm w-full">
-            <MenuDelimiter/>
-            <div class="flex flex-col items-start px-xl mt-sm">
-                <div class="text-sm text-gray-500 mb-xs">Lite version: {{ $page.props.mixpost.version }}</div>
-                <UpgradePro>
-                    <template #trigger>
-                        <ProLabel name="Unlock Pro Features" icon="lock-open"/>
-                    </template>
-                </UpgradePro>
-            </div>
-        </div>
+  <div class="w-full h-full flex gap-xs flex-col border-r border-border">
+    <div class="w-full h-nav shrink-0 flex items-center px-base border-b border-border">
+      <Link :href="route('mixpost.dashboard')" class="shrink-0 flex items-center">
+        <Logo classes="h-8" />
+      </Link>
     </div>
+
+    <div class="flex px-m py-xs">
+      <PrimaryButton :href="route('mixpost.posts.create')" class="w-full justify-center">
+        <template #icon>
+          <PlusIcon />
+        </template>
+
+        New post
+      </PrimaryButton>
+    </div>
+
+    <div class="flex-1 min-h-0 flex flex-col overflow-y-auto px-base">
+      <MenuGroupBody>
+        <MenuItem :url="route('mixpost.dashboard')" :active="$page.component === 'Home'">
+          <template #icon>
+            <HomeIcon />
+          </template>
+          Home
+        </MenuItem>
+        <MenuItem :url="route('mixpost.analytics')" :active="$page.component === 'Analytics'">
+          <template #icon>
+            <ChartBarIcon />
+          </template>
+          Analytics
+        </MenuItem>
+      </MenuGroupBody>
+
+      <MenuGroupHeader class="mt-base mb-s">Content</MenuGroupHeader>
+      <MenuGroupBody>
+        <MenuItem :url="route('mixpost.posts.index')" :active="$page.component === 'Posts/Index'">
+          <template #icon>
+            <DocumentTextIcon />
+          </template>
+          Posts
+        </MenuItem>
+        <MenuItem :url="route('mixpost.calendar')" :active="$page.component === 'Calendar'">
+          <template #icon>
+            <CalendarIcon />
+          </template>
+          Calendar
+        </MenuItem>
+        <MenuItem :url="route('mixpost.media.index')" :active="$page.component === 'Media'">
+          <template #icon>
+            <PhotoIcon />
+          </template>
+          Media Library
+        </MenuItem>
+      </MenuGroupBody>
+
+      <MenuGroupHeader class="mt-base mb-s">Configuration</MenuGroupHeader>
+      <MenuGroupBody>
+        <MenuItem
+          :url="route('mixpost.accounts.index')"
+          :active="$page.component === 'Accounts/Accounts'"
+        >
+          <template #icon>
+            <ShareIcon />
+          </template>
+          Accounts
+        </MenuItem>
+      </MenuGroupBody>
+    </div>
+
+    <div class="shrink-0 flex items-center px-base py-s border-t border-border">
+      <UpgradePro placement="sidebar">
+        <template #trigger>
+          <ProLabel
+            name="Add Instagram &amp; more"
+            padding-class="py-xxs px-xs"
+            class="text-xs! whitespace-nowrap transition-shadow duration-200 ease-in-out hover:shadow-pro-button-hover"
+          />
+        </template>
+      </UpgradePro>
+    </div>
+  </div>
 </template>

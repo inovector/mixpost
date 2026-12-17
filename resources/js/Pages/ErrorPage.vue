@@ -1,23 +1,23 @@
 <script setup>
-import {Head, Link} from '@inertiajs/vue3';
-import MinimalLayout from "@/Layouts/Minimal.vue";
-import Panel from "@/Components/Surface/Panel.vue";
-import SecondaryButton from "../Components/Button/SecondaryButton.vue";
+import { Head } from '@inertiajs/vue3'
+import MinimalLayout from '@/Layouts/Minimal.vue'
+import Panel from '@/Components/Surface/Panel.vue'
+import PrimaryButton from '@/Components/Button/PrimaryButton.vue'
 
-defineOptions({layout: MinimalLayout});
+defineOptions({ layout: MinimalLayout })
 </script>
 <template>
-    <Head :title="$page.props.title"/>
+  <Head :title="$page.props.title" />
 
-    <Panel>
-        <template #title>{{ $page.props.title }}</template>
+  <Panel>
+    <template #title>{{ $page.props.title }}</template>
 
-        {{ $page.props.text }}
+    {{ $page.props.text }}
+  </Panel>
 
-        <div class="mt-lg">
-            <Link :href="route('mixpost.dashboard')">
-                <SecondaryButton>Go home</SecondaryButton>
-            </Link>
-        </div>
-    </Panel>
+  <div class="flex">
+    <a :href="route('mixpost.dashboard')" class="mt-base">
+      <PrimaryButton>Go home</PrimaryButton>
+    </a>
+  </div>
 </template>

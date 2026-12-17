@@ -1,0 +1,47 @@
+@reference "./app.css";
+
+/* emoji-mart ships its own greys, radius and a blue search focus. These rules put it on the theme
+   tokens, so it follows both the active theme and the appearance. The picker sits flush inside a
+   dropdown that already draws the frame, so it drops its own border and radius. */
+
+.emoji-mart {
+  @apply bg-surface text-fg-neutral-primary border-0 rounded-none;
+}
+
+.emoji-mart-bar {
+  @apply border-border;
+}
+
+.emoji-mart-anchors {
+  @apply text-fg-neutral-secondary;
+}
+
+.emoji-mart-anchor:hover {
+  @apply text-fg-neutral-primary;
+}
+
+.emoji-mart-search input {
+  @apply rounded-default border-border-medium-neutral bg-transparent text-fg-neutral-primary shadow-input ring-0 outline-hidden transition-all ease-in-out duration-200 placeholder:text-fg-neutral-tertiary focus:bg-surface focus:border-border-focus focus:shadow-input-focus;
+}
+
+.emoji-mart-category-label h3 {
+  @apply bg-surface/95;
+}
+
+:is(.emoji-mart-category .emoji-mart-emoji:hover, .emoji-mart-emoji-selected)::before {
+  @apply bg-container-neutral-strong;
+}
+
+.emoji-mart-no-results {
+  @apply text-fg-neutral-secondary;
+}
+
+.emoji-mart-skin-swatches {
+  @apply bg-surface border-border;
+}
+
+/* A white 5% tint is too faint to mark the hovered emoji on the dark surface. */
+[data-appearance='dark']
+  :is(.emoji-mart-category .emoji-mart-emoji:hover, .emoji-mart-emoji-selected)::before {
+  @apply bg-container-neutral-stronger;
+}

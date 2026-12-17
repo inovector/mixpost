@@ -32,10 +32,10 @@ const mainContent = computed(()=> {
 });
 </script>
 <template>
-    <Panel class="relative">
+    <Panel minified class="relative text-sm">
         <div class="flex items-start">
-            <div class="mr-sm">
-                <span class="inline-flex justify-center items-center shrink-0 w-10 h-10 rounded-full">
+            <div class="mr-s">
+                <span class="inline-flex justify-center items-center shrink-0 w-9 h-9 rounded-full">
                     <img :src="image"
                          class="object-cover w-full h-full rounded-full" alt=""/>
                 </span>
@@ -43,7 +43,7 @@ const mainContent = computed(()=> {
             <div class="w-full">
                 <div class="flex items-center">
                     <div class="font-medium mr-xs">{{ name }}</div>
-                    <div class="text-gray-400">@{{ username }}</div>
+                    <div class="text-fg-neutral-secondary">@{{ username }}</div>
                 </div>
 
                 <EditorReadOnly :value="mainContent.body"
@@ -51,7 +51,7 @@ const mainContent = computed(()=> {
 
                 <Gallery :media="mainContent.media"/>
 
-                <div v-tooltip="REPRESENTATIVE_DATA_TEXT" class="mt-5 flex items-center justify-between">
+                <div v-tooltip="REPRESENTATIVE_DATA_TEXT" class="mt-s flex items-center justify-between">
                     <div class="flex items-center">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
                             <g>

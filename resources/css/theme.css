@@ -1,0 +1,428 @@
+/* The design-system token layer: the palette, type scale, spacing scale, shadows and
+   grid templates every Mixpost component is written against. It lives in its own file so
+   packages built on top of core — mixpost-enterprise — import the same tokens instead of
+   keeping a copy that drifts. */
+@theme {
+  /* Font Families */
+  --font-sans:
+    Inter, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Segoe UI Symbol', 'Noto Color Emoji';
+
+  /* Runtime Theme Colors - the real values are injected into :root by
+     resources/views/partial/theme.blade.php; these self-references only
+     register the names with Tailwind so the utilities get generated. */
+  --color-primary-50: var(--color-primary-50);
+  --color-primary-100: var(--color-primary-100);
+  --color-primary-200: var(--color-primary-200);
+  --color-primary-500: var(--color-primary-500);
+  --color-primary-700: var(--color-primary-700);
+  --color-primary-800: var(--color-primary-800);
+  --color-primary-900: var(--color-primary-900);
+  --color-primary-context: var(--color-primary-context);
+  /* The hover fill for primary controls, shared by their hover and focus states: the brand tone
+     a step away from its label colour (darker under white text, lighter under black), so the
+     label keeps its contrast. The theme partial sets the direction. */
+  --color-primary-hover: color-mix(
+    in srgb,
+    var(--color-primary-500) 85%,
+    var(--color-primary-hover-toward, black)
+  );
+  /* Pressed: one more step the same way. */
+  --color-primary-active: color-mix(
+    in srgb,
+    var(--color-primary-500) 72%,
+    var(--color-primary-hover-toward, black)
+  );
+
+  /* Accent - the one non-brand hue in the UI: focus rings, chips, empty-state marks.
+     The active theme overrides it at runtime, like the primary colors. */
+  --color-accent: #84e9f5;
+
+  /* Canvas - the page background behind panels. A theme may tint it; the value here is
+     the fallback before the theme partial loads. */
+  --color-canvas: #ffffff;
+  --color-fg-accent: color-mix(in srgb, var(--color-accent) 45%, black);
+
+  /* Palette - Black Alpha */
+  --color-black-alpha-025: rgb(0 0 0 / 0.025);
+  --color-black-alpha-05: rgb(0 0 0 / 0.05);
+  --color-black-alpha-10: rgb(0 0 0 / 0.1);
+  --color-black-alpha-15: rgb(0 0 0 / 0.15);
+  --color-black-alpha-20: rgb(0 0 0 / 0.2);
+  --color-black-alpha-25: rgb(0 0 0 / 0.25);
+  --color-black-alpha-40: rgb(0 0 0 / 0.4);
+  --color-black-alpha-50: rgba(0 0 0 / 0.5);
+  --color-black-alpha-55: rgb(0 0 0 / 0.55);
+  --color-black-alpha-60: rgb(0 0 0 / 0.6);
+  --color-black-alpha-90: rgba(0 0 0 / 0.9);
+
+  /* Palette - White Alpha */
+  --color-white-alpha-15: rgb(255 255 255 / 0.15);
+  --color-white-alpha-25: rgb(255 255 255 / 0.25);
+
+  /* Semantic - Text */
+  --color-fg-neutral-primary: var(--color-black-alpha-90);
+  /* 60%, not 50%: at 50% it is 3.95:1 on white, under the 4.5:1 that the small text it carries
+     needs. 60% is 5.7:1 on white and still 5.4:1 on the deepest neutral container. */
+  --color-fg-neutral-secondary: var(--color-black-alpha-60);
+  --color-fg-inverted: #e5e7eb;
+  /* The faintest readable mark: placeholders, typing dots, a scrollbar under the pointer. Still
+     text people have to read, so it holds 4.5:1 (4.7:1 on white); it ends up close to
+     `secondary`, as on white there is room for only two greys that pass. */
+  --color-fg-neutral-tertiary: var(--color-black-alpha-55);
+
+  /* Semantic - Border */
+  --color-border: var(--color-black-alpha-10);
+  --color-border-alert-danger: var(--color-fg-error);
+  --color-border-focus: var(--color-primary-500);
+  --color-border-light-neutral: rgba(0 0 0 / 0.05);
+  --color-border-medium-neutral: var(--color-black-alpha-20);
+  --color-border-strong-neutral: var(--color-black-alpha-50);
+  --color-border-medium-tinted: color-mix(in srgb, var(--color-primary-500) 20%, transparent);
+
+  /* Semantic - Surface: the opaque ground of panels, cards, menus, dialogs and side panes,
+     raised above the canvas. Marks drawn over photos and video keep literal white and
+     black instead — they sit on media, whatever the appearance. */
+  --color-surface: #ffffff;
+
+  /* Semantic - Container */
+  --color-container-neutral: var(--color-black-alpha-025);
+  /* Two steps deeper, for surfaces that must read above the neutral one:
+     hover fills, skeleton blocks, progress-bar tracks. */
+  --color-container-neutral-strong: var(--color-black-alpha-05);
+  --color-container-neutral-stronger: var(--color-black-alpha-10);
+  /* The neutral tint, already flattened over the canvas, for surfaces that scroll over
+     their own content and so cannot be translucent. */
+  --color-container-neutral-solid: color-mix(in srgb, black 2.5%, var(--color-canvas));
+  /* The strong tint flattened over the surface, for chips that must cover what is under them. */
+  --color-container-neutral-strong-solid: color-mix(in srgb, black 5%, var(--color-surface));
+  /* A barely-there fill for blocks that sit on the neutral container itself. */
+  --color-container-neutral-faded: var(--background-container-neutral-faded, rgba(0, 0, 0, 0.03));
+  --color-container-accent: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  --color-container-accent-focus: var(--color-accent);
+  /* The tinted resting fill for secondary controls — the same hue as
+     `border-medium-tinted`, at half its strength. */
+  --color-container-secondary: color-mix(in srgb, var(--color-primary-500) 10%, transparent);
+  /* One step deeper for hover, focus and press. 14% is as far as it goes: primary text keeps 4.5:1
+     on it on every preset (Glacier is the tightest, at 4.54:1). */
+  --color-container-secondary-hover: color-mix(in srgb, var(--color-primary-500) 14%, transparent);
+  /* Disabled controls: the container tint mirrored back onto the field itself. */
+  --color-container-mirrored-light: var(--color-black-alpha-025);
+  /* Panels that float over the page — dropdowns, popovers, selection bars.
+     Translucent so `backdrop-blur-overlay` can frost what sits underneath. */
+  --color-container-overlay: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  /* Dark chrome floating over the light UI — tooltips. */
+  --color-container-inverted: #19163c;
+
+  /* Semantic - Pale */
+  --color-pale-neutral: var(--color-black-alpha-15);
+
+  /* Semantic - Status: a soft container tint paired with the tone it carries, for
+     notification icons, badges and inline status marks. */
+  --color-container-info: color-mix(in srgb, var(--color-fg-info) 12%, var(--color-surface));
+  --color-container-progress: color-mix(
+    in srgb,
+    var(--color-fg-progress) 12%,
+    var(--color-surface)
+  );
+  --color-container-success: color-mix(in srgb, var(--color-fg-success) 12%, var(--color-surface));
+  --color-container-warning: color-mix(in srgb, var(--color-fg-warning) 12%, var(--color-surface));
+  --color-container-error: color-mix(in srgb, var(--color-fg-error) 12%, var(--color-surface));
+  --color-fg-info: #255999;
+  --color-fg-progress: #6d34a3;
+  --color-fg-success: #00714a;
+  --color-fg-warning: #8f5d22;
+  /* 4.8:1 inside its own badge tint; #c94343 was 4.1:1 there. */
+  --color-fg-error: #b83636;
+
+  /* Semantic - Status dots: the post status palette. The `fg-*` tones are darkened until they
+     read as text, which leaves a 12px dot muddy and every status looking alike; a dot carries
+     no text, so it keeps bright tones that tell the statuses apart in either appearance. */
+  --color-dot-neutral: #6b7280;
+  --color-dot-pale: #64748b;
+  --color-dot-info: #2563eb;
+  --color-dot-progress: #7c3aed;
+  --color-dot-success: #16a34a;
+  --color-dot-warning: #d97706;
+  --color-dot-error: #dc2626;
+
+  /* Semantic - Danger: destructive affordances — delete, remove, disconnect.
+     A deeper red than `error`, which only reports that something already went
+     wrong. One tone carries every role: text, fill and their hovers. */
+  --color-danger: #a33131;
+  --color-danger-hover: color-mix(in srgb, var(--color-danger) 80%, black);
+  --color-danger-active: color-mix(in srgb, var(--color-danger) 68%, black);
+  --color-danger-muted: color-mix(in srgb, var(--color-danger) 25%, var(--color-surface));
+  --color-container-danger: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
+  /* Danger as text. The fill and the text need opposite things on a dark ground (white text wants
+     a deep fill, text on the surface wants a light tone), so text has its own token. */
+  --color-fg-danger: var(--color-danger);
+  --color-fg-danger-hover: var(--color-danger-hover);
+
+  /* Semantic - Warning action: the filled warning control. The status tone
+     `fg-warning` is this same amber darkened until it is readable as text. */
+  --color-warning: #cc893d;
+  /* Its label is black, so hover and press lighten it rather than darken it toward the text. */
+  --color-warning-hover: color-mix(in srgb, var(--color-warning) 85%, white);
+  --color-warning-active: color-mix(in srgb, var(--color-warning) 72%, white);
+  --color-warning-muted: color-mix(in srgb, var(--color-warning) 25%, var(--color-surface));
+
+  /* Semantic - Success action: the filled confirm control. Unlike warning, the
+     status tone is already deep enough to carry white text, so it is the root. */
+  --color-success: var(--color-fg-success);
+  --color-success-hover: color-mix(in srgb, var(--color-success) 80%, black);
+  --color-success-active: color-mix(in srgb, var(--color-success) 68%, black);
+  --color-success-muted: color-mix(in srgb, var(--color-success) 25%, var(--color-surface));
+
+  /* Semantic - Rating: review stars. Gold reads as a score, not as a warning. */
+  /* 3.9:1 on white and 4.4:1 on the dark surface; #d9a441 was 2.3:1 on white. */
+  --color-rating: #a8791f;
+
+  /* Semantic - Link: inline hyperlinks, editor mentions and hashtags. Same blue
+     family as `fg-info`, one step brighter so it reads as tappable. */
+  --color-link: #1a6ac9;
+  --color-link-hover: color-mix(in srgb, var(--color-link) 80%, black);
+  --color-link-light: color-mix(in srgb, var(--color-link) 45%, var(--color-surface));
+
+  /* Semantic - Marker: the "you are here" line on time grids. Borrows the error
+     tone because it is the one deliberately bright colour in the set, not
+     because anything is wrong. */
+  --color-marker-now: var(--color-fg-error);
+
+  /* Semantic - Engagement: how promising a time slot is. One hue, four lightness steps —
+     the bar height already carries the magnitude, so colour only has to say "more of the
+     same thing", which a single ramp does without a legend to learn. Mixed from the success
+     tone rather than the brand one: unlike `primary-*` it is not client-customizable, so the
+     scale cannot be themed into a colour that no longer reads as "good". */
+  --color-engagement-1: color-mix(in srgb, var(--color-success) 25%, var(--color-surface));
+  --color-engagement-2: color-mix(in srgb, var(--color-success) 50%, var(--color-surface));
+  --color-engagement-3: color-mix(in srgb, var(--color-success) 75%, var(--color-surface));
+  --color-engagement-4: var(--color-success);
+
+  /* Brands - Social */
+  --color-bluesky: #0285ff;
+  --color-facebook: #1877f2;
+  --color-gbp: #4079d8;
+  --color-google: #4285f4;
+  --color-instagram: #e4405f;
+  --color-instagram-accent: #3897f0;
+  --color-linkedin: #0a66c2;
+  --color-mastodon: #6364ff;
+  --color-pinterest: #bd081c;
+  --color-pixelfed: #6366f1;
+  --color-threads: #000000;
+  --color-tiktok: #000000;
+  --color-tiktok-accent: #fe2c55;
+  --color-tiktok-splash: #25f4ee;
+  --color-twitter: #000000;
+  --color-youtube: #ff0000;
+  /* The plate under a black brand's white mark: black on a light ground, lifted off a dark one. */
+  --color-provider-mono: #000000;
+
+  /* Brands - AI Providers */
+  --color-anthropic: #d97757;
+  --color-deepseek: #4d6bfe;
+  --color-gemini: #8b6cef;
+  --color-groq: #f55036;
+  --color-mistral: #f54e01;
+  --color-ollama: #000000;
+  --color-openai: #1a7f64;
+  --color-openrouter: #71717a;
+  --color-xai: #000000;
+
+  /* Brands - Integrations */
+  --color-n8n: #ea4b71;
+  --color-perplexity: #1fb8cd;
+  --color-raycast: #ff6363;
+
+  /* Spacing Scale */
+  --spacing-xxs: 0.25rem;
+  --spacing-xs: 0.5rem;
+  --spacing-s: 0.75rem;
+  --spacing-m: 1.125rem;
+  --spacing-base: 1.5rem;
+  --spacing-l: 3rem;
+  --spacing-xl: 4rem;
+  --spacing-nav: 3.25rem;
+  --spacing-secondary-sidebar: 18rem;
+
+  /* Text Sizes & Line Heights & Letter Spacing - tracking follows Inter's dynamic
+     metrics curve: none at the smallest sizes, tightening as the size grows. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.125rem;
+  --text-xs--letter-spacing: 0;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.375rem;
+  --text-sm--letter-spacing: -0.005rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-base--letter-spacing: -0.011rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.625rem;
+  --text-lg--letter-spacing: -0.016rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-xl--letter-spacing: -0.021rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-2xl--letter-spacing: -0.029rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.375rem;
+  --text-3xl--letter-spacing: -0.04rem;
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 2.625rem;
+  --text-4xl--letter-spacing: -0.049rem;
+
+  /* Radius - the only radius in the UI. Every `rounded-*` utility in the app is
+     `rounded-default`, so raising this one value rounds the whole interface. */
+  --radius-default: 0;
+
+  /* Shadows */
+  --shadow-card: 0 4px 6px 0 rgb(0 0 0 / 6%);
+  /* Whatever is Pro: a pill lit from inside by cyan and orange, the look of the "Start 7-day trial"
+     button on mixpost.app at the size the site uses for its small badges. */
+  --shadow-pro:
+    inset 1px 1px 1.5px 0 rgb(132 233 245 / 0.78), inset 3px 3px 6px 0 rgb(132 233 245 / 0.5),
+    inset -1px -1px 5px 0 rgb(255 171 76 / 0.48), inset -5px -3px 10px 0 rgb(255 171 76 / 0.51);
+  /* The same light dimmed, for a Pro card that sits among the page's own content and shouldn't outshine it. */
+  --shadow-pro-soft:
+    inset 1px 1px 1px 0 rgb(132 233 245 / 0.45), inset 2px 2px 4px 0 rgb(132 233 245 / 0.2),
+    inset -1px -1px 3px 0 rgb(255 171 76 / 0.25), inset -3px -2px 6px 0 rgb(255 171 76 / 0.2);
+  /* The same light at button size, and brighter on hover, as the site's button does. */
+  --shadow-pro-button:
+    inset 2px 2px 2.3px 0 rgb(132 233 245 / 0.78), inset 6px 6px 12px 0 rgb(132 233 245 / 0.5),
+    inset -2px -2px 13.1px 0 rgb(255 171 76 / 0.48), inset -11px -7px 24.5px 0 rgb(255 171 76 / 0.51);
+  --shadow-pro-button-hover:
+    inset 2px 2px 2.3px 0 rgb(132 233 245 / 0.95), inset 6px 6px 14px 0 rgb(132 233 245 / 0.7),
+    inset -2px -2px 15px 0 rgb(255 171 76 / 0.65), inset -11px -7px 28px 0 rgb(255 171 76 / 0.7);
+  --shadow-overlay: 0 8px 8px 0 rgb(0 0 0 / 0.08), 0 16px 24px 0 rgb(0 0 0 / 0.12);
+  --shadow-input:
+    1px 1px 1px 0 var(--shadow-highlight-color), inset 2px 2px 1px 0 var(--shadow-inset-color);
+  --shadow-input-danger:
+    1px 1px 1px 0 var(--shadow-highlight-color), inset 2px 2px 1px 0 var(--shadow-inset-color);
+  /* The theme's primary colour, held 1px off the control by a band of the surface so it stays
+     visible around a primary button too. Primary passes 3:1 against the page on every preset
+     (WCAG 1.4.11); the light theme accents, at 1.3–2:1 on white, did not. */
+  --shadow-focus: 0 0 0 1px var(--color-surface), 0 0 0 2px var(--color-primary-500);
+  /* A field shows focus by painting its own border in the focus colour, with no ring around it,
+     so it does not seem to grow; it keeps its resting shadow. */
+  --shadow-input-focus: var(--shadow-input);
+  --inset-shadow-highlight: inset 1px 2px 0 0 var(--shadow-highlight-color);
+  /* Pressed, for tinted buttons: their tint cannot get deeper without their primary-coloured
+     label falling under 4.5:1 on some presets, so a press sinks the button instead. */
+  --inset-shadow-pressed: inset 0 2px 3px 0 var(--shadow-inset-color);
+
+  /* Blurs */
+  --blur-overlay: 12.5px;
+
+  /* Grid Templates */
+  --grid-template-columns-week-time-sm: 48px repeat(7, minmax(110px, 1fr));
+  /* The narrow template is wider than a phone; a box this wide keeps the frozen time column and
+     the header background with the columns as they scroll sideways. */
+  --min-width-week-time-sm: calc(48px + 7 * 110px);
+  --grid-template-columns-week-time: 70px repeat(7, minmax(0, 1fr));
+
+  /* Animations */
+  --animate-spin-slow: spin 8s linear infinite;
+}
+
+/* Chart chrome - the ticks, legend and grid Chart.js paints on its canvas. A canvas cannot
+   take classes, and Tailwind only emits the theme variables classes use, so these live
+   outside @theme and the chart reads them when it renders (see useTheme). */
+:root {
+  /* Shadow colors. Tailwind copies a shadow's color into each utility, so the appearance can
+     only change it through a variable the shadow names. */
+  --shadow-highlight-color: #ffffff;
+  --shadow-inset-color: rgb(0 0 0 / 0.09);
+
+  --chart-label: rgba(100, 116, 139, 1);
+  --chart-grid: rgba(100, 116, 139, 0.08);
+  --chart-axis: rgba(100, 116, 139, 0.2);
+}
+
+/* Dark appearance - the neutral layer flipped for dark grounds. `data-appearance` is set on the
+   root element before first paint (partial/appearance.blade.php). Only neutrals and the fixed
+   status tones live here; the theme partial writes the theme's own dark values (primary,
+   accent, navigation, canvas) under `:root[data-appearance='dark']`, which outranks this
+   attribute-only selector wherever the two name the same variable. */
+[data-appearance='dark'] {
+  color-scheme: dark;
+
+  --color-canvas: #131315;
+  --color-surface: #1b1b1d;
+
+  --color-fg-neutral-primary: rgb(255 255 255 / 0.9);
+  --color-fg-neutral-secondary: rgb(255 255 255 / 0.7);
+  --color-fg-neutral-tertiary: rgb(255 255 255 / 0.55);
+  --color-fg-inverted: #1b1b1d;
+  --color-fg-accent: color-mix(in srgb, var(--color-accent) 80%, white);
+
+  --color-border: rgb(255 255 255 / 0.1);
+  --color-border-light-neutral: rgb(255 255 255 / 0.06);
+  --color-border-medium-neutral: rgb(255 255 255 / 0.18);
+  --color-border-strong-neutral: rgb(255 255 255 / 0.34);
+
+  --color-provider-mono: #3a3a3c;
+
+  --color-container-neutral: rgb(255 255 255 / 0.04);
+  --color-container-neutral-strong: rgb(255 255 255 / 0.07);
+  --color-container-neutral-stronger: rgb(255 255 255 / 0.12);
+  --color-container-neutral-solid: color-mix(in srgb, white 4%, var(--color-canvas));
+  --color-container-neutral-strong-solid: color-mix(in srgb, white 8%, var(--color-surface));
+  --color-container-neutral-faded: rgb(255 255 255 / 0.03);
+  --color-container-mirrored-light: rgb(255 255 255 / 0.04);
+  --color-container-overlay: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  --color-container-inverted: #e8e8ea;
+  --color-pale-neutral: rgb(255 255 255 / 0.16);
+
+  --color-fg-info: #7fb0f0;
+  --color-fg-progress: #c49bf0;
+  --color-fg-success: #45c08a;
+  --color-fg-warning: #e2a55b;
+  --color-fg-error: #f07c7c;
+
+  --color-dot-neutral: #9ca3af;
+  --color-dot-pale: #64748b;
+  --color-dot-info: #3b82f6;
+  --color-dot-progress: #8b5cf6;
+  --color-dot-success: #22c55e;
+  --color-dot-warning: #f59e0b;
+  --color-dot-error: #ef4444;
+
+  /* Deep enough for white text (5.7:1), and hovers darker rather than lighter so it stays so. */
+  --color-danger: #b93737;
+  --color-danger-hover: color-mix(in srgb, var(--color-danger) 85%, black);
+  --color-fg-danger: #ef6b6b;
+  --color-fg-danger-hover: color-mix(in srgb, var(--color-fg-danger) 80%, white);
+  --color-warning-hover: color-mix(in srgb, var(--color-warning) 85%, white);
+  /* The fill keeps a deep green so white text still reads (5:1, hovering darker); the status tone
+     above is the brighter one used as text. */
+  --color-success: #1c7f53;
+  --color-success-hover: color-mix(in srgb, var(--color-success) 85%, black);
+
+  --color-link: #6ea8f2;
+  --color-link-hover: color-mix(in srgb, var(--color-link) 80%, white);
+
+  --shadow-card: 0 4px 6px 0 rgb(0 0 0 / 0.35);
+  --shadow-overlay: 0 8px 8px 0 rgb(0 0 0 / 0.3), 0 16px 24px 0 rgb(0 0 0 / 0.45);
+  --shadow-highlight-color: rgb(255 255 255 / 0.04);
+  --shadow-inset-color: rgb(0 0 0 / 0.35);
+
+  --chart-label: rgba(203, 213, 225, 0.75);
+  --chart-grid: rgba(203, 213, 225, 0.08);
+  --chart-axis: rgba(203, 213, 225, 0.2);
+}
+
+/* Cursive RTL scripts break when their letters are tightened, so the scale's
+   tracking is zeroed for the whole subtree. The `text-*` utilities resolve these
+   vars at the use site, so redefining them here needs no specificity fight. */
+[dir='rtl'] {
+  --text-xs--letter-spacing: 0;
+  --text-sm--letter-spacing: 0;
+  --text-base--letter-spacing: 0;
+  --text-lg--letter-spacing: 0;
+  --text-xl--letter-spacing: 0;
+  --text-2xl--letter-spacing: 0;
+  --text-3xl--letter-spacing: 0;
+  --text-4xl--letter-spacing: 0;
+}

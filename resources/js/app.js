@@ -8,7 +8,7 @@ import {createApp, h} from 'vue';
 import {createInertiaApp} from '@inertiajs/vue3';
 import {resolvePageComponent} from 'laravel-vite-plugin/inertia-helpers';
 import { ZiggyVue } from 'ziggy-js';
-import {vTooltip} from 'floating-vue'
+import tooltip from '@/Directives/tooltip'
 import AuthenticatedLayout from '@/Layouts/Authenticated.vue';
 import {router} from "@inertiajs/vue3";
 
@@ -28,12 +28,12 @@ createInertiaApp({
     setup({el, App, props, plugin}) {
         return createApp({render: () => h(App, props)})
             .use(plugin)
-            .directive('tooltip', vTooltip)
+            .directive('tooltip', tooltip)
             .use(ZiggyVue)
             .mount(el);
     },
     progress: {
-        color: '#4F46BB',
+        color: 'var(--color-primary-500)',
     },
 });
 

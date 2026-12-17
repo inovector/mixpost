@@ -22,6 +22,7 @@ class AccountResource extends JsonResource
             'data' => $this->data,
             'authorized' => $this->authorized,
             'created_at' => $this->created_at->diffForHumans(),
+            'external_account_url' => $this->getExternalAccountUrl(),
             'external_url' => $this->whenPivotLoaded('mixpost_post_accounts', function () {
                 if (! $this->pivot->provider_post_id) {
                     return null;
@@ -33,6 +34,15 @@ class AccountResource extends JsonResource
                 return $this->pivot->errors ? json_decode($this->pivot->errors) : [];
             }),
         ];
+    }
+
+    protected function getExternalAccountUrl(): ?string
+    {
+        if ($provider = $this->resource->getProviderClass()) {
+            return $provider::externalAccountUrl($this) ?: null;
+        }
+
+        return null;
     }
 
     protected function getExternalPostUrl(): ?string

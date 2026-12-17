@@ -1,27 +1,54 @@
 <script setup>
-import {nextTick, onMounted, ref} from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue'
 
-defineProps(['modelValue', 'error']);
+const sizes = {
+  sm: 'h-8 py-xxs',
+  md: 'h-9 py-1.5'
+}
 
-defineEmits(['update:modelValue']);
+const props = defineProps({
+  modelValue: {
+    type: [String, Number, Boolean],
+    default: ''
+  },
+  size: {
+    type: String,
+    default: 'md'
+  },
+  error: {
+    type: Boolean,
+    default: false
+  }
+})
 
-const select = ref(null);
+defineEmits(['update:modelValue'])
+
+const sizeClass = computed(() => sizes[props.size])
+
+const select = ref(null)
 
 onMounted(() => {
-    if (select.value.hasAttribute('autofocus')) {
-        nextTick(() => {
-            select.value.focus();
-        })
-    }
-});
+  if (select.value.hasAttribute('autofocus')) {
+    nextTick(() => {
+      select.value.focus()
+    })
+  }
+})
 </script>
 
 <template>
-    <select v-bind:value="modelValue"
-            @change="$emit('update:modelValue', $event.target.value)"
-            ref="select"
-            :class="{'border-stone-600': !error, 'border-red-600': error}"
-            class="w-full rounded-md focus:border-indigo-200 focus:ring-3 focus:ring-indigo-200/50 outline-hidden transition-colors ease-in-out duration-200">
-        <slot/>
-    </select>
+  <select
+    ref="select"
+    :value="modelValue"
+    :class="[
+      sizeClass,
+      error
+        ? 'border-border-alert-danger shadow-input-danger'
+        : 'border-border-medium-neutral shadow-input'
+    ]"
+    class="w-full rounded-default pl-s pr-10 border bg-transparent ring-0 focus:bg-surface focus:border-border-focus focus:shadow-input-focus disabled:bg-container-mirrored-light disabled:cursor-not-allowed outline-hidden transition-all ease-in-out duration-200"
+    @change="$emit('update:modelValue', $event.target.value)"
+  >
+    <slot />
+  </select>
 </template>

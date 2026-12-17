@@ -4,11 +4,13 @@ namespace Inovector\Mixpost\Abstracts;
 
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Inovector\Mixpost\Concerns\UsesSocialProviderResponse;
 use Inovector\Mixpost\Contracts\SocialProvider as SocialProviderContract;
+use Inovector\Mixpost\Http\Resources\AccountResource;
 use Inovector\Mixpost\Models\Account;
 
 abstract class SocialProvider implements SocialProviderContract
@@ -51,6 +53,12 @@ abstract class SocialProvider implements SocialProviderContract
         $className = basename(str_replace('\\', '/', get_class($this)));
 
         return Str::of($className)->replace('Provider', '')->snake();
+    }
+
+    // The account's public profile; an empty string when the network has none to link to.
+    public static function externalAccountUrl(AccountResource $accountResource): string
+    {
+        return '';
     }
 
     public static function name(): string
@@ -107,14 +115,35 @@ abstract class SocialProvider implements SocialProviderContract
         $this->request->session()->forget(self::ACCESS_TOKEN_SESSION_NAME);
     }
 
+    public function hasRefreshToken(): bool
+    {
+        return ! empty($this->refreshCredential());
+    }
+
+    // The stored value a refresh spends. Providers that identify it differently override this.
+    protected function refreshCredential(): ?string
+    {
+        return Arr::get($this->getAccessToken(), 'refresh_token');
+    }
+
     public function tokenIsAboutToExpire(): bool
     {
-        $expires_in = $this->getAccessToken()['expires_in'];
+        $expires_in = $this->getAccessToken()['expires_in'] ?? null;
+
+        if (! $expires_in) {
+            return false;
+        }
 
         $expiresAt = Carbon::createFromTimestamp($expires_in, 'UTC');
-        $minutesAhead = Carbon::now('UTC')->addMinutes(10);
+        $minutesAhead = Carbon::now('UTC')->addMinutes($this->refreshLeadTimeMinutes());
 
         return $expiresAt->lte($minutesAhead);
+    }
+
+    // How far ahead of expiry a token counts as due for refresh.
+    protected function refreshLeadTimeMinutes(): int
+    {
+        return 12;
     }
 
     public function updateToken(array $newAccessToken): void

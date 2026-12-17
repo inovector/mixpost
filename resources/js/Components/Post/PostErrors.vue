@@ -1,25 +1,50 @@
 <script setup>
-import {isEmpty} from "lodash";
-import usePostValidator from "@/Composables/usePostValidator";
-import ExclamationIcon from "@/Icons/Exclamation.vue"
+import { computed, ref } from 'vue'
+import usePostValidator from '@/Composables/usePostValidator'
+import PureButton from '@/Components/Button/PureButton.vue'
+import ExclamationTriangle from '@/Icons/ExclamationTriangle.vue'
 
-const {validationPassed, errors} = usePostValidator();
+const { errors } = usePostValidator()
+
+// Each group holds its messages keyed by what they are about.
+const issues = computed(() =>
+  Object.values(errors.value || {}).flatMap(group => Object.values(group))
+)
+
+const summary = computed(() =>
+  issues.value.length === 1 ? '1 issue' : `${issues.value.length} issues`
+)
+
+const expanded = ref(false)
 </script>
 <template>
-    <div v-if="!validationPassed"
-         class="w-full flex items-center row-px py-xs md:py-md flex-row border-b border-gray-200 text-red-500 bg-red-50">
-        <div class="w-8 h-8 mr-sm flex items-center">
-            <ExclamationIcon/>
-        </div>
+  <div
+    v-if="issues.length"
+    class="relative z-10 shadow-card px-m py-xs text-xs font-medium bg-container-error text-fg-error"
+  >
+    <div class="flex items-center gap-xs min-w-0">
+      <ExclamationTriangle class="size-5! shrink-0" />
 
-        <div v-if="!isEmpty(errors)">
-            <ul class="list-disc pl-xs">
-                <template v-for="group in errors">
-                    <li v-for="error in group">
-                        {{ error }}
-                    </li>
-                </template>
-            </ul>
-        </div>
+      <span class="shrink-0 font-semibold">{{ summary }}</span>
+
+      <span v-if="!expanded" class="truncate">· {{ issues[0] }}</span>
+
+      <PureButton
+        v-if="expanded || issues.length > 1"
+        link-style
+        size="xs"
+        class="ms-auto shrink-0 px-0! min-h-0! py-0!"
+        @click="expanded = !expanded"
+      >
+        {{ expanded ? 'Show less' : 'Show all issues' }}
+      </PureButton>
     </div>
+
+    <ul v-if="expanded" class="mt-xs flex flex-col gap-xxs ps-7">
+      <li v-for="(issue, index) in issues" :key="index" class="flex items-baseline gap-xs">
+        <span class="shrink-0 size-1.5 rounded-full -translate-y-px bg-fg-error" />
+        <span>{{ issue }}</span>
+      </li>
+    </ul>
+  </div>
 </template>
