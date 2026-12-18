@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import useNotifications from '@/Composables/useNotifications'
 import DialogModal from '@/Components/Modal/DialogModal.vue'
@@ -112,6 +112,17 @@ const resolvedServer = computed(() => {
 const stopConnecting = () => {
   isConnecting.value = false
 }
+
+// Going back from the provider's page can restore this one from the browser's back/forward cache,
+// with the flag still on.
+const handlePageShow = event => {
+  if (event.persisted) {
+    stopConnecting()
+  }
+}
+
+onMounted(() => window.addEventListener('pageshow', handlePageShow))
+onBeforeUnmount(() => window.removeEventListener('pageshow', handlePageShow))
 
 const canSubmit = computed(() => Boolean(resolvedServer.value) && !isConnecting.value)
 
