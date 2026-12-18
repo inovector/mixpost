@@ -17,7 +17,7 @@ class FacebookInsightFactory extends Factory
             'account_id' => Account::factory()->state([
                 'provider' => 'facebook_page',
             ]),
-            'type' => FacebookInsightType::PAGE_POSTS_IMPRESSIONS,
+            'type' => FacebookInsightType::PAGE_MEDIA_VIEW,
             'value' => $this->faker->randomDigit(),
             'date' => $this->faker->dateTimeBetween('-90 days'),
         ];
