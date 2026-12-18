@@ -11,6 +11,8 @@ use Inovector\Mixpost\Support\SocialProviderResponse;
 
 trait ManagesFacebookPageResources
 {
+    use PublishesFacebookPosts;
+
     public function getAccount(): SocialProviderResponse
     {
         $response = Http::get("$this->apiUrl/$this->apiVersion/me", [
@@ -60,7 +62,13 @@ trait ManagesFacebookPageResources
 
     public function publishPost(string $text, Collection $media, array $params = []): SocialProviderResponse
     {
-        return parent::publishFacebookPost($text, $media, $params, $this->getAccessToken()['page_access_token']);
+        $state = Arr::get($params, 'resume') ?: [];
+
+        if ($media->count() === 1 && $media->first()->isVideo()) {
+            return $this->publishVideo($text, $media->first(), $state);
+        }
+
+        return $this->publishFeedPost($text, $media, $state);
     }
 
     public function getPageAudience(): SocialProviderResponse

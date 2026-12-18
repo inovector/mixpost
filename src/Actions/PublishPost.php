@@ -2,6 +2,7 @@
 
 namespace Inovector\Mixpost\Actions;
 
+use Illuminate\Bus\Batch;
 use Illuminate\Support\Facades\Bus;
 use Inovector\Mixpost\Jobs\AccountPublishPostJob;
 use Inovector\Mixpost\Models\Post;
@@ -14,6 +15,7 @@ class PublishPost
             return;
         }
 
+        $post->resetPublishResults();
         $post->setScheduleProcessing();
 
         $jobs = $post->accounts->map(function ($account) use ($post) {
@@ -22,8 +24,9 @@ class PublishPost
 
         Bus::batch($jobs)
             ->allowFailures()
-            ->finally(function () use ($post) {
-                if ($post->hasErrors()) {
+            ->finally(function (Batch $batch) use ($post) {
+                // A job that died may not have recorded its error yet.
+                if ($batch->hasFailures() || $post->hasErrors()) {
                     $post->setFailed();
 
                     return;

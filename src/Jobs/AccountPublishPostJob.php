@@ -12,6 +12,7 @@ use Inovector\Mixpost\Actions\AccountPublishPost;
 use Inovector\Mixpost\Concerns\Job\HasSocialProviderJobRateLimit;
 use Inovector\Mixpost\Models\Account;
 use Inovector\Mixpost\Models\Post;
+use Throwable;
 
 class AccountPublishPostJob implements ShouldQueue
 {
@@ -37,6 +38,11 @@ class AccountPublishPostJob implements ShouldQueue
         }
 
         if ($this->post->isInHistory()) {
+            return;
+        }
+
+        // The queue can hand the same job out twice; the post must not go out twice.
+        if ($this->post->isPublishedOn($this->account)) {
             return;
         }
 
@@ -78,9 +84,24 @@ class AccountPublishPostJob implements ShouldQueue
             $this->storeRateLimitExceeded($response->retryAfter(), $response->isAppLevel());
         }
 
+        if ($response->isPending()) {
+            $this->release($response->retryAfter());
+
+            return;
+        }
+
         if ($response->hasError()) {
             // We are deleting this job from queue because all info about the failed post is in the `mixpost_post_accounts` table.
             $this->delete();
         }
+    }
+
+    public function failed(?Throwable $exception): void
+    {
+        if ($this->post->isPublishedOn($this->account)) {
+            return;
+        }
+
+        $this->post->insertErrors($this->account, ['An unexpected error interrupted the publishing.']);
     }
 }

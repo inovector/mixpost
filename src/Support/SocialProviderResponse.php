@@ -7,6 +7,8 @@ use Inovector\Mixpost\Enums\SocialProviderResponseStatus;
 
 class SocialProviderResponse
 {
+    private array $resumeState = [];
+
     public function __construct(
         private readonly SocialProviderResponseStatus $status,
         private array $context,
@@ -47,7 +49,27 @@ class SocialProviderResponse
 
     public function hasError(): bool
     {
-        return ! $this->isOk();
+        return ! $this->isOk() && ! $this->isPending();
+    }
+
+    public function isPending(): bool
+    {
+        return $this->status->value === SocialProviderResponseStatus::PENDING->value;
+    }
+
+    /**
+     * What the provider needs to carry on from where it stopped, handed back to it on the next attempt.
+     */
+    public function resumeState(): array
+    {
+        return $this->resumeState;
+    }
+
+    public function withResumeState(array $state): static
+    {
+        $this->resumeState = $state;
+
+        return $this;
     }
 
     public function isUnauthorized(): bool

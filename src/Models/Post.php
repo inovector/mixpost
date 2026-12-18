@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Inovector\Mixpost\Concerns\Model\HasUuid;
 use Inovector\Mixpost\Enums\PostScheduleStatus;
@@ -166,6 +167,43 @@ class Post extends Model
     {
         $this->accounts()->updateExistingPivot($account->id, [
             'errors' => json_encode($errors),
+        ]);
+    }
+
+    /**
+     * Clear what an earlier run left behind, so this one neither resumes it nor takes it for its own.
+     */
+    public function resetPublishResults(): void
+    {
+        $this->accounts()->newPivotQuery()->update([
+            'provider_post_id' => null,
+            'data' => null,
+            'errors' => null,
+        ]);
+    }
+
+    public function isPublishedOn(Account $account): bool
+    {
+        return $this->accounts()->newPivotQuery()
+            ->where('account_id', $account->id)
+            ->whereNotNull('provider_post_id')
+            ->exists();
+    }
+
+    /**
+     * Where an unfinished publication stopped. `insertProviderData` overwrites it once the post is out.
+     */
+    public function publishState(Account $account): array
+    {
+        $data = $this->accounts()->newPivotQuery()->where('account_id', $account->id)->value('data');
+
+        return Arr::get(json_decode($data ?? '', true) ?: [], 'publish_state', []);
+    }
+
+    public function storePublishState(Account $account, array $state): void
+    {
+        $this->accounts()->updateExistingPivot($account->id, [
+            'data' => json_encode(['publish_state' => $state]),
         ]);
     }
 }
