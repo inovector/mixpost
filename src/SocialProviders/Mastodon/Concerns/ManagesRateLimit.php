@@ -18,7 +18,8 @@ trait ManagesRateLimit
     {
         $usage = $this->getRateLimitUsage($response->headers());
 
-        $rateLimitAboutToBeExceeded = $usage['remaining'] < 5;
+        // Not every server that speaks the Mastodon API reports its limits.
+        $rateLimitAboutToBeExceeded = $usage['remaining'] !== null && $usage['remaining'] < 5;
         $retryAfter = $rateLimitAboutToBeExceeded ? 5 * 60 : $usage['retry_after'];
 
         if (in_array($response->status(), [200, 201, 202])) {
@@ -31,9 +32,11 @@ trait ManagesRateLimit
         }
 
         if ($response->status() === 429) {
+            $retryAfter = $usage['retry_after'] ?: self::DEFAULT_RETRY_AFTER;
+
             return $this->response(
                 SocialProviderResponseStatus::EXCEEDED_RATE_LIMIT,
-                $this->rateLimitExceedContext($usage['retry_after']),
+                $this->rateLimitExceedContext($retryAfter),
                 $rateLimitAboutToBeExceeded,
                 $retryAfter
             );
@@ -48,7 +51,7 @@ trait ManagesRateLimit
 
         return $this->response(
             SocialProviderResponseStatus::ERROR,
-            $response->json() ?? [],
+            $response->json() ?? ['error' => "The server answered with HTTP {$response->status()}."],
             $rateLimitAboutToBeExceeded,
             $retryAfter
         );
@@ -65,12 +68,13 @@ trait ManagesRateLimit
     {
         $headers = array_change_key_case($headers, CASE_LOWER);
 
-        $timestampToRegainAccess = Carbon::parse(Arr::get($headers, 'x-ratelimit-reset.0'));
+        $remaining = Arr::get($headers, 'x-ratelimit-remaining.0');
+        $regainAccessAt = Carbon::parse(Arr::get($headers, 'x-ratelimit-reset.0'));
 
         return [
             'limit' => (int) Arr::get($headers, 'x-ratelimit-limit.0'),
-            'remaining' => (int) Arr::get($headers, 'x-ratelimit-remaining.0'),
-            'retry_after' => (int) Carbon::now('UTC')->diffInSeconds($timestampToRegainAccess),
+            'remaining' => $remaining === null ? null : (int) $remaining,
+            'retry_after' => max(0, $regainAccessAt->getTimestamp() - Carbon::now('UTC')->getTimestamp()),
         ];
     }
 }

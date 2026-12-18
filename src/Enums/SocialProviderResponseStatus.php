@@ -13,4 +13,7 @@ enum SocialProviderResponseStatus: string
     case UNAUTHORIZED = 'unauthorized';
 
     case NO_CONTENT = 'no_content';
+
+    // Not finished yet: the provider asks to be called again with the state it returned.
+    case PENDING = 'pending';
 }

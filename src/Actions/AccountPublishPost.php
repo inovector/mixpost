@@ -2,6 +2,7 @@
 
 namespace Inovector\Mixpost\Actions;
 
+use Illuminate\Http\Client\ConnectionException;
 use Inovector\Mixpost\Concerns\UsesSocialProviderManager;
 use Inovector\Mixpost\Enums\SocialProviderResponseStatus;
 use Inovector\Mixpost\Models\Account;
@@ -27,11 +28,24 @@ class AccountPublishPost
             return new SocialProviderResponse(SocialProviderResponseStatus::ERROR, $errors);
         }
 
-        $response = $this->connectProvider($account)->publishPost(
-            text: $parser->formatBody($content[0]['body']),
-            media: $parser->formatMedia($content[0]['media']),
-            params: $parser->getVersionOptions()
-        );
+        try {
+            $response = $this->connectProvider($account)->publishPost(
+                text: $parser->formatBody($content[0]['body']),
+                media: $parser->formatMedia($content[0]['media']),
+                params: array_merge($parser->getVersionOptions(), ['resume' => $post->publishState($account)])
+            );
+        } catch (ConnectionException) {
+            $response = new SocialProviderResponse(SocialProviderResponseStatus::ERROR, ['The connection to the social network was lost.']);
+        }
+
+        // Also kept when the account is rate limited, so the media already uploaded is not sent again.
+        if ($response->resumeState()) {
+            $post->storePublishState($account, $response->resumeState());
+        }
+
+        if ($response->isPending()) {
+            return $response;
+        }
 
         if ($response->hasError()) {
             $post->insertErrors($account, $response->context());

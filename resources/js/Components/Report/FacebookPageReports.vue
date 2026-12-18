@@ -33,9 +33,9 @@ const getAudienceData = value => {
         size="primary"
       />
       <AnalyticsMetric
-        label="Posts Impressions"
-        tooltip="The number of times your Page's posts entered a person's screen."
-        :value="getMetricCount('page_posts_impressions')"
+        label="Views"
+        tooltip="The number of times your content was played or displayed, including videos, posts, stories and ads."
+        :value="getMetricCount('page_media_view')"
         size="primary"
       />
     </div>

@@ -11,6 +11,8 @@ use Inovector\Mixpost\Support\SocialProviderResponse;
 
 trait ManagesFacebookPageResources
 {
+    use PublishesFacebookPosts;
+
     public function getAccount(): SocialProviderResponse
     {
         $response = Http::get("$this->apiUrl/$this->apiVersion/me", [
@@ -60,7 +62,13 @@ trait ManagesFacebookPageResources
 
     public function publishPost(string $text, Collection $media, array $params = []): SocialProviderResponse
     {
-        return parent::publishFacebookPost($text, $media, $params, $this->getAccessToken()['page_access_token']);
+        $state = Arr::get($params, 'resume') ?: [];
+
+        if ($media->count() === 1 && $media->first()->isVideo()) {
+            return $this->publishVideo($text, $media->first(), $state);
+        }
+
+        return $this->publishFeedPost($text, $media, $state);
     }
 
     public function getPageAudience(): SocialProviderResponse
@@ -77,7 +85,7 @@ trait ManagesFacebookPageResources
     {
         $data = [
             'access_token' => $this->getAccessToken()['page_access_token'],
-            'metric' => 'page_post_engagements,page_posts_impressions', // facebook deprecated `page_engaged_users` metric
+            'metric' => 'page_post_engagements,page_media_view',
             'period' => 'day',
             'since' => Carbon::today('UTC')->subDays(90)->toDateString(),
             'until' => Carbon::today('UTC')->toDateString(),

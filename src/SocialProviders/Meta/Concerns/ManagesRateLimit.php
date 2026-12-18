@@ -15,8 +15,9 @@ trait ManagesRateLimit
      */
     public function buildResponse($response, ?Closure $okResult = null): SocialProviderResponse
     {
-        $appUsage = $this->getAppUsage($response->headers());
-        $businessUsage = $this->getBusinessUsage($response->headers());
+        $headers = array_change_key_case($response->headers());
+        $appUsage = $this->getAppUsage($headers);
+        $businessUsage = $this->getBusinessUsage($headers);
 
         $rateLimitAboutToBeExceeded = false;
         $retryAfter = 0;
@@ -29,35 +30,49 @@ trait ManagesRateLimit
             $isAppLevel = true;
         }
 
-        // Check Business usage
-        if (! $isAppLevel && $businessUsage && ($businessUsage['call_count'] > 90 || $businessUsage['total_time'] > 90 || $businessUsage['total_cputime'] > 90)) {
+        // Check Business usage. Close to the limit only holds the account back when Meta says for how long.
+        if (! $isAppLevel && $businessUsage && $businessUsage['retry_after'] > 0 && ($businessUsage['call_count'] > 90 || $businessUsage['total_time'] > 90 || $businessUsage['total_cputime'] > 90)) {
             $rateLimitAboutToBeExceeded = true;
-            $retryAfter = $businessUsage['retry_after'] === 0 ? 60 * 60 : $businessUsage['retry_after'];
+            $retryAfter = $businessUsage['retry_after'];
         }
 
-        if (! Arr::has($response->json(), 'error')) {
+        $json = $response->json();
+
+        // An outage page carries no JSON, so it has no error to read.
+        if (! is_array($json)) {
+            $json = $response->successful() ? [] : ['error' => [
+                'code' => $response->status(),
+                'message' => "Facebook answered with HTTP {$response->status()}.",
+            ]];
+        }
+
+        if (! Arr::has($json, 'error')) {
             return $this->response(
                 SocialProviderResponseStatus::OK,
-                $okResult ? $okResult() : $response->json(),
+                $okResult ? $okResult() : $json,
                 $rateLimitAboutToBeExceeded,
                 $retryAfter,
                 $isAppLevel
             );
         }
 
-        $rateLimitError = in_array($response->json()['error']['code'], [4, 613, 80000, 80004, 80003, 80002, 80005, 80006, 32, 80001, 17, 80008, 80014, 80009]);
+        $errorCode = Arr::get($json, 'error.code');
+
+        $rateLimitError = in_array($errorCode, [4, 613, 80000, 80004, 80003, 80002, 80005, 80006, 32, 80001, 17, 80008, 80014, 80009]);
 
         if ($rateLimitError) {
+            $retryAfter = $retryAfter ?: self::DEFAULT_RETRY_AFTER;
+
             return $this->response(
                 SocialProviderResponseStatus::EXCEEDED_RATE_LIMIT,
-                $this->rateLimitExceedContext($retryAfter, $response->json()['error']['message']),
+                $this->rateLimitExceedContext($retryAfter, Arr::get($json, 'error.message')),
                 $rateLimitAboutToBeExceeded,
                 $retryAfter,
                 $isAppLevel
             );
         }
 
-        if ($response->json()['error']['code'] === 190) {
+        if ($errorCode === 190) {
             return $this->response(
                 SocialProviderResponseStatus::UNAUTHORIZED,
                 ['access_token_expired']
@@ -66,7 +81,7 @@ trait ManagesRateLimit
 
         return $this->response(
             SocialProviderResponseStatus::ERROR,
-            $response->json(),
+            $json,
             $rateLimitAboutToBeExceeded,
             $retryAfter,
             $isAppLevel
@@ -112,11 +127,11 @@ trait ManagesRateLimit
 
         return [
             'business' => $usage,
-            'type' => Arr::get($usage, '0.type'),
-            'call_count' => Arr::get($usage, '0.call_count', 0),
-            'total_cputime' => Arr::get($usage, '0.total_cputime', 0),
-            'total_time' => Arr::get($usage, '0.total_time', 0),
-            'retry_after' => Arr::get($usage, '0.estimated_time_to_regain_access', 0) * 60,
+            'type' => Arr::get($usage, 'type'),
+            'call_count' => Arr::get($usage, 'call_count', 0),
+            'total_cputime' => Arr::get($usage, 'total_cputime', 0),
+            'total_time' => Arr::get($usage, 'total_time', 0),
+            'retry_after' => Arr::get($usage, 'estimated_time_to_regain_access', 0) * 60,
         ];
     }
 }
