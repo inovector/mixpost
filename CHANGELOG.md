@@ -2,6 +2,12 @@
 
 All notable changes to `mixpost` will be documented in this file.
 
+## 3.0.1 - 2026-12-18
+
+Fixes
+
+- Fixed the System Status page crashing on Laravel 13 with the default cache settings
+
 ## 3.0.0 - 2026-12-17
 
 **Added**
