@@ -78,3 +78,35 @@ it('rejects an invalid reset token', function () {
 
     expect(Hash::check('old-password', $user->fresh()->password))->toBeTrue();
 });
+
+it('answers the same for an unknown email as for a wrong token', function () {
+    User::factory()->create(['email' => 'jane@example.com']);
+
+    foreach (['jane@example.com', 'nobody@example.com'] as $email) {
+        $this->post(route('mixpost.password.store'), [
+            'token' => 'invalid-token',
+            'email' => $email,
+            'password' => 'new-secret-password',
+            'password_confirmation' => 'new-secret-password',
+        ])->assertSessionHasErrors(['email' => __('passwords.token')]);
+    }
+});
+
+it('links to the address of the app, not to the host of the request', function () {
+    Notification::fake();
+    config()->set('app.url', 'https://app.test');
+
+    $user = User::factory()->create(['email' => 'jane@example.com']);
+
+    $this->post('http://evil.test'.route('mixpost.password.email', [], false), ['email' => 'jane@example.com']);
+
+    Notification::assertSentTo($user, ResetPassword::class, fn (ResetPassword $notification) => str_starts_with($notification->toMail($user)->actionUrl, 'https://app.test/'));
+});
+
+it('limits the password reset requests', function (string $route) {
+    foreach (range(1, 10) as $i) {
+        $this->post(route($route))->assertSessionHasErrors('email');
+    }
+
+    $this->post(route($route))->assertTooManyRequests();
+})->with(['mixpost.password.email', 'mixpost.password.store']);

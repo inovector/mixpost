@@ -30,16 +30,20 @@ class TwoFactorLoginController extends Controller
             return redirect()->route('mixpost.login');
         }
 
+        $request->ensureIsNotThrottled();
+
         if ($code = $request->validRecoveryCode()) {
             $user->twoFactorReplaceRecoveryCode($code);
         } elseif (! $request->hasValidCode()) {
-            $field = $request->filled('recovery_code') ? 'recovery_code' : 'code';
+            $field = $request->codeField();
 
             return back()->withErrors([$field => $field === 'code'
                 ? 'The provided two factor authentication code was invalid.'
                 : 'The provided recovery code was invalid.',
             ]);
         }
+
+        $request->clearAttempts();
 
         $remember = $request->remember();
 

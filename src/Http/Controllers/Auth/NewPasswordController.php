@@ -24,6 +24,11 @@ class NewPasswordController extends Controller
     {
         $status = $resetPassword->handle();
 
+        // Telling an unknown email apart from a wrong token would reveal who has an account.
+        if ($status === Password::INVALID_USER) {
+            $status = Password::INVALID_TOKEN;
+        }
+
         return $status === Password::PASSWORD_RESET
             ? redirect()->route('mixpost.login')->with('success', __($status))
             : back()->withErrors(['email' => __($status)]);

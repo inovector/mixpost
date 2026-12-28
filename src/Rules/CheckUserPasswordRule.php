@@ -21,7 +21,7 @@ class CheckUserPasswordRule implements Rule
 
     public function passes($attribute, $value): bool
     {
-        return Hash::check($value, $this->user->password);
+        return is_string($value) && Hash::check($value, $this->user->password);
     }
 
     public function message(): array|string|Translator|Application|null
