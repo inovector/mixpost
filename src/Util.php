@@ -28,6 +28,12 @@ class Util
         return $path !== '' ? $path : self::corePath();
     }
 
+    // For links sent by email, where the host of the request cannot be trusted.
+    public static function appUrl(string $path): string
+    {
+        return rtrim(Config::get('app.url'), '/').'/'.ltrim($path, '/');
+    }
+
     public static function isMixpostRequest(Request $request): bool
     {
         $path = self::corePath();

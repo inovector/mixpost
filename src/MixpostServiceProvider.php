@@ -2,6 +2,7 @@
 
 namespace Inovector\Mixpost;
 
+use Illuminate\Auth\Events\Login;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -23,6 +24,7 @@ use Inovector\Mixpost\Events\AccountAdded;
 use Inovector\Mixpost\Events\AccountUnauthorized;
 use Inovector\Mixpost\Exceptions\MixpostExceptionHandler;
 use Inovector\Mixpost\Listeners\HandleAccountImports;
+use Inovector\Mixpost\Listeners\RememberSessionPassword;
 use Inovector\Mixpost\Listeners\SendAccountUnauthorizedNotification;
 use Inovector\Mixpost\Util;
 use Spatie\LaravelPackageTools\Commands\InstallCommand;
@@ -135,6 +137,7 @@ class MixpostServiceProvider extends PackageServiceProvider
 
     protected function bootEvents(): void
     {
+        Event::listen(Login::class, RememberSessionPassword::class);
         Event::listen(AccountAdded::class, HandleAccountImports::class);
         Event::listen(AccountUnauthorized::class, SendAccountUnauthorizedNotification::class);
     }

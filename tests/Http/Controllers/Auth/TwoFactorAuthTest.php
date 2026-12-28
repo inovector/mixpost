@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Inertia\Testing\AssertableInertia as Assert;
 use Inovector\Mixpost\Models\User;
 use Inovector\Mixpost\Support\RecoveryCode;
@@ -28,6 +29,11 @@ function twoFactorUser(bool $enabled = true): User
 function currentCode(User $user): string
 {
     return app(Google2FA::class)->getCurrentOtp($user->twoFactorAuthSecretKey());
+}
+
+function twoFactorChallenge(User $user): array
+{
+    return ['login.id' => $user->id, 'login.expires_at' => Carbon::now('UTC')->addMinutes(10)->getTimestamp()];
 }
 
 function passwordConfirmed(): array
@@ -83,7 +89,7 @@ it('sends to the login page when no password was accepted first', function () {
 it('logs in with a code from the authenticator app', function () {
     $user = twoFactorUser();
 
-    $this->withSession(['login.id' => $user->id, 'login.remember' => false])
+    $this->withSession(twoFactorChallenge($user))
         ->post(route('mixpost.two-factor.login'), ['code' => currentCode($user)])
         ->assertRedirect(route('mixpost.dashboard'));
 
@@ -95,12 +101,12 @@ it('does not accept the same code twice', function () {
     $user = twoFactorUser();
     $code = currentCode($user);
 
-    $this->withSession(['login.id' => $user->id])
+    $this->withSession(twoFactorChallenge($user))
         ->post(route('mixpost.two-factor.login'), ['code' => $code]);
 
     auth()->logout();
 
-    $this->withSession(['login.id' => $user->id])
+    $this->withSession(twoFactorChallenge($user))
         ->post(route('mixpost.two-factor.login'), ['code' => $code])
         ->assertSessionHasErrors('code');
 
@@ -110,7 +116,7 @@ it('does not accept the same code twice', function () {
 it('rejects a wrong code', function () {
     $user = twoFactorUser();
 
-    $this->withSession(['login.id' => $user->id])
+    $this->withSession(twoFactorChallenge($user))
         ->post(route('mixpost.two-factor.login'), ['code' => '000000'])
         ->assertSessionHasErrors('code');
 
@@ -121,7 +127,7 @@ it('logs in with a recovery code and replaces it', function () {
     $user = twoFactorUser();
     $code = $user->twoFactorRecoveryCodes()[0];
 
-    $this->withSession(['login.id' => $user->id])
+    $this->withSession(twoFactorChallenge($user))
         ->post(route('mixpost.two-factor.login'), ['recovery_code' => $code])
         ->assertRedirect(route('mixpost.dashboard'));
 
@@ -134,9 +140,54 @@ it('logs in with a recovery code and replaces it', function () {
 it('rejects a wrong recovery code', function () {
     $user = twoFactorUser();
 
-    $this->withSession(['login.id' => $user->id])
+    $this->withSession(twoFactorChallenge($user))
         ->post(route('mixpost.two-factor.login'), ['recovery_code' => 'not-a-code'])
         ->assertSessionHasErrors('recovery_code');
+
+    $this->assertGuest();
+});
+
+it('refuses the right code after too many wrong ones, also in a new session from another address', function () {
+    $user = twoFactorUser();
+
+    foreach (range(1, 5) as $i) {
+        $this->withSession(twoFactorChallenge($user))->post(route('mixpost.two-factor.login'), ['code' => '12345']);
+    }
+
+    $this->flushSession();
+
+    $this->withSession(twoFactorChallenge($user))
+        ->withServerVariables(['REMOTE_ADDR' => '10.0.0.9'])
+        ->post(route('mixpost.two-factor.login'), ['code' => currentCode($user)])
+        ->assertSessionHasErrors('code');
+
+    $this->assertGuest();
+});
+
+it('counts the wrong codes again from zero after logging in', function () {
+    $user = twoFactorUser();
+
+    foreach (range(1, 4) as $i) {
+        $this->withSession(twoFactorChallenge($user))->post(route('mixpost.two-factor.login'), ['code' => '12345']);
+    }
+
+    $this->withSession(twoFactorChallenge($user))
+        ->post(route('mixpost.two-factor.login'), ['code' => currentCode($user)])
+        ->assertRedirect(route('mixpost.dashboard'));
+
+    $this->assertAuthenticatedAs($user);
+    expect(RateLimiter::attempts("mixpost-two-factor-login:$user->id"))->toBe(0);
+});
+
+it('asks for the password again when the code comes too late', function () {
+    $user = twoFactorUser();
+
+    $this->post(route('mixpost.login'), ['email' => 'jane@example.com', 'password' => 'secret-password']);
+
+    $this->travel(11)->minutes();
+
+    $this->post(route('mixpost.two-factor.login'), ['code' => currentCode($user)])
+        ->assertRedirect(route('mixpost.login'));
 
     $this->assertGuest();
 });

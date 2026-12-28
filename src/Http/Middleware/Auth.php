@@ -11,6 +11,7 @@ use Inertia\Inertia;
 use Inovector\Mixpost\Concerns\UsesAuth;
 use Inovector\Mixpost\Concerns\UsesUserModel;
 use Inovector\Mixpost\Models\User;
+use Inovector\Mixpost\Support\SessionPassword;
 use Symfony\Component\HttpFoundation\Response;
 
 class Auth
@@ -23,6 +24,16 @@ class Auth
         AuthFacade::shouldUse(self::getAuthGuardName());
 
         if (! auth()->check()) {
+            return $this->redirect($request);
+        }
+
+        if ($request->hasSession() && SessionPassword::changed($request->session(), auth()->user())) {
+            // Not logout(), which would also forget the devices that signed in with the new password.
+            self::getAuthGuard()->logoutCurrentDevice();
+
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
             return $this->redirect($request);
         }
 

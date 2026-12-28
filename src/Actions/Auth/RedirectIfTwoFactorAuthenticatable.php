@@ -3,6 +3,7 @@
 namespace Inovector\Mixpost\Actions\Auth;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 use Inovector\Mixpost\Concerns\UsesAuth;
 use Inovector\Mixpost\Concerns\UsesUserModel;
@@ -38,6 +39,7 @@ class RedirectIfTwoFactorAuthenticatable
         $request->session()->put([
             'login.id' => $user->getKey(),
             'login.remember' => $request->boolean('remember'),
+            'login.expires_at' => Carbon::now('UTC')->addMinutes(10)->getTimestamp(),
         ]);
 
         return redirect()->route('mixpost.two-factor.login');

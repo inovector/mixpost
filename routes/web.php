@@ -66,14 +66,14 @@ Route::middleware(['web', RedirectIfAuthenticated::class, HandleInertiaRequests:
 
         if (Features::isTwoFactorAuthEnabled()) {
             Route::get('two-factor-login', [TwoFactorLoginController::class, 'create'])->name('two-factor.login');
-            Route::post('two-factor-login', [TwoFactorLoginController::class, 'store'])->middleware('throttle:6,1');
+            Route::post('two-factor-login', [TwoFactorLoginController::class, 'store'])->middleware('throttle:6,1,mixpost-two-factor-login');
         }
 
         if (Features::isForgotPasswordEnabled()) {
             Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
-            Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
+            Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])->middleware('throttle:10,1,mixpost-forgot-password')->name('password.email');
             Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
-            Route::post('reset-password', [NewPasswordController::class, 'store'])->name('password.store');
+            Route::post('reset-password', [NewPasswordController::class, 'store'])->middleware('throttle:10,1,mixpost-reset-password')->name('password.store');
         }
     });
 
@@ -143,10 +143,10 @@ Route::middleware($middleware)
 
         Route::prefix('profile')->name('profile.')->group(function () {
             Route::get('/', [ProfileController::class, 'index'])->name('index');
-            Route::put('user', UpdateAuthUserController::class)->name('updateUser');
-            Route::put('password', UpdateAuthUserPasswordController::class)->name('updatePassword');
+            Route::put('user', UpdateAuthUserController::class)->middleware('throttle:10,1,mixpost-current-password')->name('updateUser');
+            Route::put('password', UpdateAuthUserPasswordController::class)->middleware('throttle:10,1,mixpost-current-password')->name('updatePassword');
             Route::put('preferences', UpdateAuthUserPreferencesController::class)->name('updatePreferences');
-            Route::post('confirm-password', ConfirmPasswordController::class)->name('confirmPassword');
+            Route::post('confirm-password', ConfirmPasswordController::class)->middleware('throttle:10,1,mixpost-current-password')->name('confirmPassword');
 
             if (Features::isTwoFactorAuthEnabled()) {
                 Route::prefix('two-factor-auth')
