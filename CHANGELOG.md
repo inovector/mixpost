@@ -2,6 +2,31 @@
 
 All notable changes to `mixpost` will be documented in this file.
 
+## 3.0.2 - 2026-12-28
+
+**Improvements**
+
+- Freed queue workers while Mastodon and Facebook process uploaded media
+- Limited repeated attempts at two-factor codes, password resets and current password checks
+
+**Changes**
+
+- Required the current password to change the email in My Settings
+- Signed out all other sessions after a password change or reset
+- Expired the two-factor login step after 10 minutes
+- Built password reset links from `APP_URL`
+- Replaced "Posts Impressions" with "Views" in Facebook Page analytics
+
+**Fixes**
+
+- Fixed Mastodon posts failing while a video was still processing
+- Fixed Facebook Page posts going out without photos that failed to upload
+- Fixed Facebook Page videos shown as published when Facebook could not process them
+- Fixed duplicate posts when publishing is retried
+- Fixed rate limit handling for Mastodon and Facebook Pages
+- Fixed the password reset form revealing whether an email has an account
+- Fixed the Connect account window staying blocked after going back from the authorization page
+
 ## 3.0.1 - 2026-12-18
 
 Fixes
