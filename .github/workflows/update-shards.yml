@@ -1,0 +1,76 @@
+name: update-shards
+
+on:
+  schedule:
+    - cron: '0 2 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-shards:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: --health-cmd="redis-cli ping" --health-interval=10s --health-timeout=5s --health-retries=3
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: mixpost_test
+          MYSQL_USER: user
+          MYSQL_PASSWORD: secret
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: --tmpfs /var/lib/mysql:rw --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=5s --health-retries=10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.4
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, mysql, pdo, sqlite, pdo_sqlite, bcmath, soap, intl, gd, exif, iconv, imagick, redis
+          coverage: none
+
+      - name: Set Laravel version
+        run: |
+          sed -i 's/"illuminate\/contracts": "^12.0|^13.0"/"illuminate\/contracts": "^13.0"/g' composer.json
+
+      - name: Install composer dependencies
+        uses: ramsey/composer-install@v2
+        env:
+          COMPOSER_ROOT_VERSION: dev-main
+
+        with:
+          composer-options: "--prefer-dist --no-interaction"
+
+      - name: Relax MySQL durability
+        run: mysql -h 127.0.0.1 -P 3306 -uroot -proot -e "SET GLOBAL innodb_flush_log_at_trx_commit = 0; SET GLOBAL sync_binlog = 0;"
+
+      - name: Run the full suite and record its timings
+        run: vendor/bin/pest --parallel --update-shards
+        env:
+          REDIS_PORT: 6379
+          DB_PORT: 3306
+          DB_DATABASE: mixpost_test
+          DB_USERNAME: root
+          DB_PASSWORD: root
+
+      - name: Commit the timings
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/.pest/shards.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Update shard timings"
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main

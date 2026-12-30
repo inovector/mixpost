@@ -156,13 +156,28 @@ class TestCase extends Orchestra
         $fp = fopen($lockFile, 'c');
 
         if (flock($fp, LOCK_EX)) {
-            $this->artisan('mixpost:publish-assets', ['--force' => true])->run();
+            if (! $this->assetsAreUpToDate()) {
+                $this->artisan('mixpost:publish-assets', ['--force' => true])->run();
+            }
+
             flock($fp, LOCK_UN);
         }
 
         fclose($fp);
 
         static::$assetsPublished = true;
+    }
+
+    /**
+     * Publishing deletes the assets first, so doing it again would pull them
+     * from under the parallel processes that are already using them.
+     */
+    protected function assetsAreUpToDate(): bool
+    {
+        $published = public_path('vendor/mixpost/manifest.json');
+
+        return file_exists($published)
+            && md5_file($published) === md5_file(__DIR__.'/../resources/dist/vendor/mixpost/manifest.json');
     }
 
     /**
