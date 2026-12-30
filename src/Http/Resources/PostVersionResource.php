@@ -28,11 +28,6 @@ class PostVersionResource extends JsonResource
         return request()->route()->getName() === 'mixpost.posts.index';
     }
 
-    protected function isCalendarPage(): bool
-    {
-        return request()->route()->getName() === 'mixpost.calendar';
-    }
-
     protected function content(): Collection
     {
         $items = $this->content_with_relations ?? $this->content;
@@ -51,10 +46,6 @@ class PostVersionResource extends JsonResource
 
             if ($this->isIndexPage()) {
                 $data['excerpt'] = Str::limit(Util::removeHtmlTags($item['body']), 150);
-            }
-
-            if ($this->isCalendarPage()) {
-                $data['excerpt'] = Str::limit(Util::removeHtmlTags($item['body']), 50);
             }
 
             return $data;

@@ -75,7 +75,10 @@ watch(() => cloneDeep(filter.value), throttle(() => {
 const fetchPosts = (data) => {
     router.get(route('mixpost.calendar', data), {}, {
         preserveState: true,
-        only: ['posts']
+        preserveScroll: true,
+        // The page is rebuilt from these props when history brings it back, so they have to follow
+        // the URL rather than stay at whatever date the calendar first opened on.
+        only: ['posts', 'type', 'selected_date', 'filter']
     });
 }
 

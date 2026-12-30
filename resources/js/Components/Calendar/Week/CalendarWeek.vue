@@ -222,6 +222,11 @@ onMounted(() => {
 
     layoutObserver.disconnect()
 
+    // Coming back from a post, Inertia has already put the area where it was left.
+    if (area.scrollTop > 0 || area.scrollLeft > 0) {
+      return
+    }
+
     scrollToTime(initialScrollTime.value)
     scrollToToday()
   })

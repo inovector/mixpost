@@ -1,5 +1,6 @@
 <script setup>
 import { computed, inject, ref } from 'vue'
+import { router } from '@inertiajs/vue3'
 import uniqBy from 'lodash/uniqBy'
 import { convertTime24to12 } from '@/helpers'
 import useSettings from '@/Composables/useSettings'
@@ -7,13 +8,10 @@ import usePostVersions from '@/Composables/usePostVersions'
 import ProviderIcon from '@/Components/Account/ProviderIcon.vue'
 import PostStatus from '@/Components/Post/PostStatus.vue'
 import MediaFile from '@/Components/Media/MediaFile.vue'
-import DialogModal from '@/Components/Modal/DialogModal.vue'
-import PostItemActions from '@/Components/Post/PostItemActions.vue'
-import PostPreviewProviders from '@/Components/Post/PostPreviewProviders.vue'
-import SecondaryButton from '@/Components/Button/SecondaryButton.vue'
+import MediaPreview from '@/Components/Media/MediaPreview.vue'
 import ClockIcon from '@/Icons/Clock.vue'
-
-defineOptions({ inheritAttrs: false })
+import MagnifyingGlassIcon from '@/Icons/MagnifyingGlass.vue'
+import PlayIcon from '@/Icons/Play.vue'
 
 const props = defineProps({
   item: {
@@ -33,6 +31,7 @@ const content = computed(() => {
     return {
       excerpt: '',
       media: null,
+      media_items: [],
       media_count: 0
     }
   }
@@ -57,11 +56,14 @@ const content = computed(() => {
   return {
     excerpt: record.excerpt,
     media: media.length ? media[0] : null,
+    media_items: media,
     media_count: media.length
   }
 })
 
 const isDraggable = computed(() => canDrag(props.item))
+
+const previewingMedia = ref(false)
 
 // A draft with nothing in it still holds its slot, and a blank card reads as a broken one.
 const isEmpty = computed(() => !content.value.excerpt?.trim() && !content.value.media)
@@ -78,19 +80,12 @@ const time = computed(() => {
   return props.item.scheduled_at.time
 })
 
-const preview = ref(false)
-
-const openPreview = () => {
-  preview.value = true
-}
-
-const closePreview = () => {
-  preview.value = false
+const openPost = () => {
+  router.visit(route('mixpost.posts.edit', { post: props.item.id }))
 }
 </script>
 <template>
   <div
-    v-bind="$attrs"
     :draggable="isDraggable"
     :class="{
       'cursor-grab active:cursor-grabbing': isDraggable,
@@ -100,9 +95,9 @@ const closePreview = () => {
     class="w-full relative flex rounded-default overflow-hidden bg-surface shadow-card border border-border hover:border-primary-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 transition-colors ease-in-out duration-200"
     role="button"
     tabindex="0"
-    @click="openPreview"
-    @keydown.enter="openPreview"
-    @keydown.space.prevent="openPreview"
+    @click="openPost"
+    @keydown.enter="openPost"
+    @keydown.space.prevent="openPost"
     @dragstart="startDrag($event, item)"
     @dragend="endDrag"
   >
@@ -119,8 +114,14 @@ const closePreview = () => {
       <div class="flex items-start gap-xs">
         <div
           v-if="content.media"
-          class="shrink-0 relative w-10 h-10 rounded-square"
+          role="button"
+          tabindex="0"
+          aria-label="Preview media"
+          class="group/thumb shrink-0 relative w-10 h-10 cursor-pointer rounded-square focus-visible:outline-2 focus-visible:outline-primary-500"
           :class="{ 'me-[8px]': content.media_count > 1 }"
+          @click.stop="previewingMedia = true"
+          @keydown.enter.stop.prevent="previewingMedia = true"
+          @keydown.space.stop.prevent="previewingMedia = true"
         >
           <template v-if="content.media_count > 1">
             <div
@@ -138,6 +139,19 @@ const closePreview = () => {
             :img-square="true"
             :show-caption="false"
             :zoomable="false"
+          />
+
+          <div
+            class="absolute inset-0 flex items-center justify-center rounded-square bg-black/50 opacity-0 transition-opacity duration-200 group-hover/thumb:opacity-100 group-focus-visible/thumb:opacity-100"
+          >
+            <PlayIcon v-if="content.media.is_video" class="w-4! h-4! text-white" />
+            <MagnifyingGlassIcon v-else class="w-4! h-4! text-white" />
+          </div>
+
+          <MediaPreview
+            :show="previewingMedia"
+            :items="content.media_items"
+            @close="previewingMedia = false"
           />
         </div>
 
@@ -165,20 +179,4 @@ const closePreview = () => {
       </div>
     </div>
   </div>
-
-  <DialogModal :show="preview" :scrollable-body="true" @close="closePreview">
-    <template #body>
-      <PostStatus :value="item.status" class="mb-base" />
-
-      <PostPreviewProviders v-if="preview" :accounts="item.accounts" :versions="item.versions" />
-    </template>
-    <template #footer>
-      <template v-if="preview">
-        <div class="mr-xs">
-          <PostItemActions :item-id="item.id" />
-        </div>
-        <SecondaryButton @click="closePreview">Close</SecondaryButton>
-      </template>
-    </template>
-  </DialogModal>
 </template>
