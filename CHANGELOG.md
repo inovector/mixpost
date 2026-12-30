@@ -2,6 +2,25 @@
 
 All notable changes to `mixpost` will be documented in this file.
 
+## 3.1.0 - 2026-12-30
+
+**Added**
+
+- Added a media preview when clicking a thumbnail in the calendar
+
+**Improvements**
+
+- Reduced memory use and page size for calendars with many posts
+
+**Changes**
+
+- Changed calendar cards to open the post page instead of a preview window
+- Removed the Duplicate and Delete actions from the calendar
+
+**Fixes**
+
+- Fixed the calendar losing its date, view, filters and scroll position when going back from a post
+
 ## 3.0.2 - 2026-12-28
 
 **Improvements**
